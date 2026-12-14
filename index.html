@@ -62,8 +62,8 @@ nav{flex-direction:column;overflow:visible;padding:14px 0 0;position:sticky;top:
 </head>
 <body>
 <div class="w">
-<header><span class="bow">🎀My Everyday Tracker🎀</span><h1>Scy's Life Hub</h1><p id="dt"></p><div class="frm" style="justify-content:center;margin:8px 0 0"><button class="ghost" data-a="sugOn">✨ Suggestions</button><button <button class="ghost" id="bkb" style="display:none">⚙ Backup</button></div></header>
-<div class="card" id="bk" style="display:none"><h2>Import / Export</h2>
+<header><span class="bow">🎀My Everyday Tracker🎀</span><h1>Scy's Life Hub</h1><p id="dt"></p><div class="frm" style="justify-content:center;margin:8px 0 0"><button class="ghost" data-a="sugOn">✨ Suggestions</button><button class="ghost" id="bkb" style="display:none">⚙ Backup</button></div></header>
+<div class="card" id="bk"><h2>Import / Export</h2>
 <p class="soft">Export copies all your data as a code. Import accepts that code, or the backup code from your old PDD tracker.</p>
 <textarea id="bt" placeholder="Backup code appears here, or paste one to import"></textarea>
 <div class="frm" style="margin-top:8px"><button data-a="exp">Export</button><button data-a="copy" class="ghost">Copy</button><button data-a="imp">Import</button></div><div class="soft" id="bm"></div></div>
@@ -82,7 +82,7 @@ $("header h1, header .title, header").addEventListener("click",e=>{
   if(++tc>=5){
     const b=$("#bkb"),vis=getComputedStyle(b).display!=="none";
     b.style.display=vis?"none":"";
-    if(vis&&$("#bk")) $("#bk").style.display="none";
+    if(vis&&$("#bk")) $("#bk").classList.remove("show");
     tc=0;
   } else tt=setTimeout(()=>tc=0,1500);
 });
