@@ -392,7 +392,7 @@ function todoPopupModal(){
     <div style="max-height:42vh;overflow-y:auto;padding-right:4px">
       ${Object.keys(g).sort().map(d=>`<div class="sub" style="margin-top:10px">${d===today()?"Today":d===tm?"Tomorrow":d<today()?"Earlier · "+d:d}</div>`+
         g[d].slice().sort((a,b)=>(a.tm||"99").localeCompare(b.tm||"99")).map(t=>`<div class="row">
-          <input type="checkbox" style="flex:0" data-c="todoT" data-i="${t.id}" ${t.x?"checked":""}>
+          <button type="button" class="dpill ${t.x?"on":""}" data-a="todoT" data-i="${t.id}">${t.x?"✅ Done":"○ Not yet"}</button>
           ${t.tm?`<span class="tag">${fmt(t.tm)}</span>`:""}
           <span class="g ${t.x?"done":""}">${esc(t.t)}</span>
           ${del("todoDel",t.id)}
@@ -492,14 +492,12 @@ const T={
     <div class="card">
       <div class="cn">
         <h2>${emoSpan("over","🌸")} Today's To-Do & Reminders</h2>
-        <button data-a="todoModalToggle" title="Open To-Do Notepad">📝 To-Do Notepad (${tdyTodos.filter(x=>!x.x).length})</button>
+        <span class="tag">${D.todo.filter(x=>!x.x).length ? D.todo.filter(x=>!x.x).length + " to-do left" : "All done ✨"}</span>
       </div>
       <p class="soft">Everything due or scheduled for today across your hub. Tap 📝 to add or edit to-dos.</p>
-      ${overdueTodos.length?`<div class="sub" style="margin-top:8px;color:#ff8fa8">Overdue To-Dos</div>`+overdueTodos.map(x=>`<div class="row"><input type="checkbox" style="flex:0" data-c="todoT" data-i="${x.id}" ${x.x?"checked":""}><span class="g bad">${esc(x.t)} <small>(${x.d})</small></span></div>`).join(""):""}
-      ${tdyTodos.length?`<div class="sub" style="margin-top:8px">Today's To-Dos</div>`+tdyTodos.map(x=>`<div class="row"><input type="checkbox" style="flex:0" data-c="todoT" data-i="${x.id}" ${x.x?"checked":""}>${x.tm?`<span class="tag">${fmt(x.tm)}</span>`:""}<span class="g ${x.x?"done":""}">${esc(x.t)}</span></div>`).join(""):'<p class="soft">No to-dos for today yet. Tap 📝 To-Do Notepad to add some!</p>'}
+      ${overdueTodos.length?`<div class="sub" style="margin-top:8px;color:#ff8fa8">Overdue To-Dos</div>`+overdueTodos.map(x=>`<div class="row"><button type="button" class="dpill ${x.x?"on":""}" data-a="todoT" data-i="${x.id}">${x.x?"✅ Done":"○ Not yet"}</button><span class="g bad">${esc(x.t)} <small>(${x.d})</small></span></div>`).join(""):""}
+      ${tdyTodos.length?`<div class="sub" style="margin-top:8px">Today's To-Dos</div>`+tdyTodos.map(x=>`<div class="row"><button type="button" class="dpill ${x.x?"on":""}" data-a="todoT" data-i="${x.id}">${x.x?"✅ Done":"○ Not yet"}</button>${x.tm?`<span class="tag">${fmt(x.tm)}</span>`:""}<span class="g ${x.x?"done":""}">${esc(x.t)}</span></div>`).join(""):'<p class="soft">No to-dos for today yet. Tap 📝 To-Do Notepad to add some!</p>'}
     </div>
-
-    <div class="card">
       <h2>🏆 ${monthName} Achievements & Completed</h2>
       <div class="stats" style="margin-top:10px">
         <div class="stat"><b>${ach.todosDone}</b><span>to-dos finished</span></div>
@@ -768,6 +766,12 @@ const A={
     if(!v.t.trim())return;
     add("todo",{t:v.t.trim(),d:v.d||today(),tm:v.tm});
     logUpdate("To-Do","Added to-do: "+v.t.trim());
+  },
+  todoT:i=>{
+    const t=D.todo.find(x=>x.id===i);
+    if(!t)return;
+    t.x=!t.x;
+    logUpdate("To-Do",(t.x?"Completed: ":"Reopened: ")+t.t);
   },
   todoDel:i=>{rm("todo",i);logUpdate("To-Do","Removed a to-do")},
 
