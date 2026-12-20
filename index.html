@@ -312,7 +312,11 @@ h2.el:before{content:"";display:inline-block;width:7px;height:7px;margin-right:1
 <div class="card" id="bk"><h2>Import / Export</h2>
 <p class="soft">Export copies all your data as a code. Import accepts that code, or the backup code from your old PDD tracker.</p>
 <textarea id="bt" placeholder="Backup code appears here, or paste one to import"></textarea>
-<div class="frm" style="margin-top:8px"><button data-a="exp">Export</button><button data-a="copy" class="ghost">Copy</button><button data-bk="imp">Import</button></div><div class="frm" style="margin-top:8px"><button class="ghost" data-bk="dl">Download backup file</button><button class="ghost" data-bk="file">Restore from file</button><button class="ghost" data-bk="undo">Undo last import</button><input type="file" id="bkf" accept=".json,.txt,application/json,text/plain" hidden></div><p class="soft" style="font-size:12px">Importing asks for confirmation and saves a safety copy of your current data first, so you can undo it.</p><div class="soft" id="bm"></div></div>
+<div class="frm" style="margin-top:8px"><button data-a="exp">Export</button><button data-a="copy" class="ghost">Copy</button><button data-bk="imp">Import</button></div><div class="frm" style="margin-top:8px"><button class="ghost" data-bk="dl">Download backup file</button><button class="ghost" data-bk="file">Restore from file</button><button class="ghost" data-bk="undo">Undo last import</button><input type="file" id="bkf" accept=".json,.txt,application/json,text/plain" hidden></div><p class="soft" style="font-size:12px">Importing asks for confirmation and saves a safety copy of your current data first, so you can undo it.</p><div class="soft" id="bm"></div>
+<div id="p3" style="margin-top:14px;border-top:1px dashed var(--line,#542f3f);padding-top:12px"><h2>🛡️ Phase 3 safety (Step 0)</h2>
+<p class="soft">Before any financial change: save a backup file, freeze a read-only copy of your Budget, then verify both. These buttons only read your data. “Restore” buttons ask first and keep an Undo copy.</p>
+<div class="frm"><button data-p3="bk">1 · Save full backup file</button><button class="ghost" data-p3="snap">2 · Freeze Budget snapshot</button><button class="ghost" data-p3="vfile">3 · Verify a backup file</button><input type="file" id="p3f" accept=".json,.txt,application/json,text/plain" hidden></div>
+<div id="p3l" style="margin-top:8px"></div><div class="soft" id="p3m" style="white-space:pre-line;font-size:13px"></div></div></div>
 <div class="lay"><main id="m"></main><nav id="nv"></nav></div>
 </div>
 <script>
@@ -896,21 +900,6 @@ const T={
 
     return ``+
 
-    miniCal("me","🗓️ Self-Care & Mood Calendar","💗 self-care done · 😊 mood logged · tap any date to view or log",
-      (k,d)=>{
-        const doneCount=(D.meLogs[k]||[]).length;
-        return `<span>${d}</span><small>${D.mood[k]||""}${doneCount?"💗":""}</small>`;
-      },
-      (d)=>{
-        const doneIds=D.meLogs[d]||[];
-        return `<div class="cn" style="margin-bottom:8px"><b>${d===today()?"Today, for Me 💗":"Log for "+d}</b><span class="tag">${doneIds.length} rituals done</span></div>
-        <div class="sub">Mood & Water</div>
-        <div class="row" style="flex-wrap:wrap">
-          <div style="flex:1">${["😊","🥰","😌","😴","😔","😤"].map(m=>`<button class="chip ${D.mood[d]===m?"on":""}" data-a="mood" data-v="${m}">${m}</button>`).join(" ")}</div>
-          <div>💧 Water: <button class="chip" data-a="wat" data-v="-1">−</button><b>${D.water[d]||0}</b><button class="chip" data-a="wat" data-v="1">+</button></div>
-        </div>`;
-      }
-    )+
 
     `<div class="card">
       <h2>🌸 My Self-Care Routines (Body, Hair, Skin & Soul)</h2>
@@ -946,27 +935,7 @@ const T={
       }).join("")}
     </div>
 
-    <div class="card">
-      <h2>📔 Gratitude, Self-Love & Thoughts</h2>
-      <p class="soft">Write what you're grateful for, boundaries you kept, or reminders of why you choose yourself.</p>
-      <div class="frm">
-        <select data-k="prompt" style="flex:1 1 100%">
-          <option value="Gratitude 🌷">🌷 Today I’m grateful for…</option>
-          <option value="Choosing Myself 👑">👑 How I chose myself today…</option>
-          <option value="Affirmation 💗">💗 Note to my heart…</option>
-          <option value="Free Thought ✨">✨ Random thought / reflection…</option>
-        </select>
-        <textarea data-k="t" placeholder="Pour your heart out here…"></textarea>
-        <button data-a="diaryAdd" data-form>💾 Save entry</button>
-      </div>
-      ${D.diary.slice().sort((a,b)=>b.d.localeCompare(a.d)).slice(0,15).map(e=>`<div class="row" style="align-items:flex-start">
-        <div class="g">
-          <div><span class="tag">${e.d}</span> ${e.tag?`<span class="tag">${esc(e.tag)}</span>`:""}</div>
-          <div style="margin-top:4px;white-space:pre-wrap">${esc(e.t)}</div>
-        </div>
-        ${del("diaryDel",e.id)}
-      </div>`).join("")||'<p class="soft">No entries yet. Write a little love note to yourself today 💗</p>'}
-    </div>`;
+`;
   },
 
   pdd(){return `<div class="card" style="padding:10px 16px"><div class="cn"><b>${emoSpan("pdd")} PDD Parcel Tracker</b></div></div>`+FR},
@@ -1190,7 +1159,7 @@ function glance(k){
 }
 
 
-function weekStrip(due,done){
+function weekStripDue(due,done){
   const t=today(),d0=new Date(t+"T12:00"),mon=addD(t,-((d0.getDay()+6)%7));
   return `<div class="wk">`+DAYS.map((nm,i)=>{const k=addD(mon,i),n=due(k);return `<div class="${k===t?"td":""}">${nm}<b>${n}</b>${done(k)}</div>`}).join("")+`</div>`;
 }
@@ -1202,7 +1171,7 @@ function checklist(list,isDone,act,t,title,empty){
 function cleanToday(){
   const t=today();
   return checklist(D.clean.filter(c=>isCleanDueOn(c,t)||isCleanDoneOn(c,t)),isCleanDoneOn,"clToggleDate",t,"🧽 Today’s cleaning","Nothing scheduled today. Enjoy your clean space! ✨")+
-   `<div class="card"><h2>📅 This week at a glance</h2><div class="sub">tasks due each day</div>`+weekStrip(k=>D.clean.filter(c=>isCleanDueOn(c,k)).length,k=>{const a=D.clean.filter(c=>isCleanDueOn(c,k));return a.length&&a.every(c=>isCleanDoneOn(c,k))?'<span style="color:#8fe3b0">✓</span>':"&nbsp;"})+`</div>`;
+   `<div class="card"><h2>📅 This week at a glance</h2><div class="sub">tasks due each day</div>`+weekStripDue(k=>D.clean.filter(c=>isCleanDueOn(c,k)).length,k=>{const a=D.clean.filter(c=>isCleanDueOn(c,k));return a.length&&a.every(c=>isCleanDoneOn(c,k))?'<span style="color:#8fe3b0">✓</span>':"&nbsp;"})+`</div>`;
 }
 function meToday(){
   const t=today(),w=D.water[t]||0;
@@ -1217,13 +1186,10 @@ function dayProg(){
 }
 
 
-let QF="",rtI;
+let rtI;
 const dAgo=l=>l==null?"never logged":l===0?"today":l+" day"+(l>1?"s":"")+" ago",gapD=(a,b)=>Math.round((new Date(a)-new Date(b))/864e5);
 function startRest(s){clearInterval(rtI);let n=s;const e=$("#rt")||Object.assign(document.body.appendChild(document.createElement("div")),{id:"rt"});e.style.display="block";const tk=()=>{e.textContent=n>0?"⏱ Rest "+n+"s":"✅ Go! Next set 💪";if(n--<-3){clearInterval(rtI);e.style.display="none"}};tk();rtI=setInterval(tk,1000)}
 A.rest=(i,_,s)=>startRest(+s);
-function filterBar(){return `<input id="qf" value="${esc(QF)}" placeholder="🔎 Filter this tab (items, tasks, notes…)" style="width:100%;margin:12px 0 0">`}
-function applyQF(){const q=QF.toLowerCase().trim(),m=$("#m");m.querySelectorAll(".row,.tl").forEach(r=>r.style.display=!q||r.textContent.toLowerCase().includes(q)?"":"none");m.querySelectorAll(".cat").forEach(c=>{if(!q){c.style.display="";return}c.classList.add("open");c.style.display=[...c.querySelectorAll(".row")].some(r=>r.style.display!=="none")?"":"none"})}
-document.addEventListener("input",e=>{if(e.target.id==="qf"){QF=e.target.value;applyQF()}});
 function upNext(){
   const t=today(),skip=/^(🧼 Cleaning scheduled|🏋️ Planned Gym|💗|😊)/;let h="";
   for(let i=1;i<=7;i++){const k=addD(t,i),ev=dayActivity(k).filter(x=>!skip.test(x.t));if(ev.length)h+=`<div class="sub" style="margin-top:8px">${i===1?"Tomorrow":new Date(k+"T12:00").toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"})}</div>`+ev.map(x=>`<div class="row"><u class="dot" style="background:${x.c}"></u><span class="g">${esc(x.t)}</span></div>`).join("")}
@@ -1246,13 +1212,14 @@ function meWeek(){
 const XT=k=>({over:()=>loveCard("Just for you")+surpriseBox()+lifeBal()+weekStrip()+upNext()+pddCard()+impBox(),gym:()=>actCard(),clean:()=>cleanHero()+tidyTimer()+cleanToday()+cleanAttn(),stock:()=>stockHero()+stockRun()+stockPlan(),chi:()=>sparkCard("chi")+chiToday()+chiCorner(),me:()=>loveCard("Daily self-love & choosing myself")+meGlow()+sparkCard("me")+meHero()+meWrapped()+meToday()+meWeek()+justMe()+ideaJar()}[k]||(()=>""))();
 
 function render(){
+  if(typeof T[tab]!=="function")tab="over";
   clock();
   const hb=$("#todoHdrBtn");
   if(hb)hb.classList.toggle("on",!!D.todoModal);
   $("#todoSlot").innerHTML=todoPopupModal();
   $("#nv").innerHTML=GRP.map(([g,ks])=>`<div class="sub">${g}</div>`+ks.map(k=>`<button class="nb ${k===tab?"on":""}" data-t="${k}">${navLab(k)}</button>`).join("")).join("");
-  dayProg();$("#m").innerHTML=glance(tab)+(SRC[tab]?"":sugs())+(["gym","clean","stock","chi","me"].includes(tab)?filterBar():"")+XT(tab)+T[tab]()+tabBackupBox(tab);
-  if(SRC[tab]){const f=$("#fr");if(f)f.srcdoc=SRC[tab]};applyQF();
+  dayProg();$("#m").innerHTML=glance(tab)+(SRC[tab]?"":sugs())+XT(tab)+T[tab]()+tabBackupBox(tab);
+  if(SRC[tab]){const f=$("#fr");if(f)f.srcdoc=SRC[tab]};
 }
 
 document.addEventListener("click",e=>{
@@ -1275,7 +1242,7 @@ document.addEventListener("click",e=>{
     return;
   }
   const t=e.target.closest("[data-t]");
-  if(t){tab=t.dataset.t;QF="";return render()}
+  if(t&&typeof T[t.dataset.t]==="function"){tab=t.dataset.t;return render()}
   if(e.target.closest("#bkb")){$("#bk").classList.toggle("show");return}
   const b=e.target.closest("[data-a]");
   if(!b)return;
@@ -1398,20 +1365,20 @@ A.tmStop=()=>{TM.end=0;clearInterval(TM.iv)};
 {const _r=render;render=function(){_r.apply(this,arguments);if(TM.end)tmTick()}}
 function stockRun(){const low=D.stock.filter(isLow);if(!low.length)return "";const by={};low.forEach(s=>{const k=s.c||s.cat||"Other";(by[k]=by[k]||[]).push(s)});
  return '<div class="card"><h2>Shopping run</h2>'+Object.keys(by).map(k=>'<div class="soft">'+esc(k)+'</div>'+by[k].map(s=>'<div class="row"><span class="g">'+esc(s.n)+(s.w==="Need"?' <span class="tag">must-buy</span>':'')+'</span></div>').join("")).join("")+'<p class="soft">Enter your estimated total and send it to your Budget as a need.</p>'+form("runBud",[["a","Estimated total ₱","number"]])+'<button class="ghost" data-a="runCopy">Copy list</button></div>'}
-A.runBud=(i,v)=>{const a=+v.a;if(a>0){budSet(b=>{(b.need=b.need||[]).push({n:"🛍️ Restock run",cat:"home",a,pri:"need"})});toast("Added to Budget, Needs ✓")}};
-A.runCopy=()=>{try{navigator.clipboard.writeText(D.stock.filter(isLow).map(s=>"• "+s.n).join("\n"));toast("List copied ✓")}catch(e){toast("Couldn’t copy. Select and copy manually.",1)}};
+A.runBud=(i,v)=>{const a=+v.a;if(a>0){budSet(b=>{(b.need=b.need||[]).push({n:"🛍️ Restock run",cat:"home",a,pri:"need"})});toast("Added to Budget, Needs")}};
+A.runCopy=()=>{try{navigator.clipboard.writeText(D.stock.filter(isLow).map(s=>"• "+s.n).join("\n"));toast("List copied")}catch(e){toast("Couldn’t copy. Select and copy manually.",1)}};
 function chiCorner(){const B=rd("budgetBuddy"),g=(B.goals||[]).find(x=>/chi/i.test(x.n)),sv=g?(g.dep||[]).reduce((a,e)=>a+(+e.a||0),0):0,mem=D.chiMem,r=mem.length?mem[new Date().getDate()%mem.length]:null;
  return '<div class="card"><h2>Chi’s corner</h2>'+(g?'<div class="row"><span class="g">'+esc(g.n)+'</span><b>'+php(sv)+'</b></div><div class="frm">'+[50,100,200].map(n=>'<button class="ghost" data-a="chiDep" data-v="'+n+'">+ ₱'+n+'</button>').join("")+'</div><p class="soft">Saves into your Budget goal, so it counts in your left-to-spend.</p>':'<button class="ghost" data-a="chiMk">Create Chi’s vet fund</button>')+'<h3>Memory book</h3>'+(r?'<div class="cm"><div class="cmq">'+esc(r.d)+'</div><div class="cma">'+esc(r.t)+'</div></div>':'<p class="soft">Save little moments with Chi. One shows up here each day.</p>')+form("chiMemAdd",[["t","A moment with Chi"],["d","When","date"]])+'</div>'}
 A.chiMk=()=>budSet(b=>{(b.goals=b.goals||[]).push({id:uid(),n:"Chi’s vet",t:0,date:"",acc:"",dep:[]})});
 A.chiDep=(i,_,v)=>budSet(b=>{const g=(b.goals||[]).find(x=>/chi/i.test(x.n));if(g)(g.dep=g.dep||[]).push({d:today(),a:+v})});
 A.chiMemAdd=(i,v)=>{if((v.t||"").trim())D.chiMem.push({id:uid(),t:v.t.trim(),d:v.d||today()})};
-function ideaJar(){const J=D.jar;return '<div class="card"><h2>Idea jar</h2><p class="soft">Clay pieces, trip dreams, little business ideas. Shake the jar when you need a spark.</p>'+(D.pull?'<div class="cm"><div class="cmq">'+esc(D.pull.k)+'</div><div class="cma"><b>'+esc(D.pull.t)+'</b></div></div>':'')+'<div class="frm"><button data-a="jarShake">Shake the jar</button></div>'+form("jarAdd",[["t","New idea"],["k","Type","sel",["Clay","Trip","Business","Other"]]])+(J.length?'<div class="soft">'+J.length+' idea'+(J.length>1?"s":"")+' in the jar</div>':'')+'</div>'}
+function ideaJarLegacy(){const J=D.jar;return '<div class="card"><h2>Idea jar</h2><p class="soft">Clay pieces, trip dreams, little business ideas. Shake the jar when you need a spark.</p>'+(D.pull?'<div class="cm"><div class="cmq">'+esc(D.pull.k)+'</div><div class="cma"><b>'+esc(D.pull.t)+'</b></div></div>':'')+'<div class="frm"><button data-a="jarShake">Shake the jar</button></div>'+form("jarAdd",[["t","New idea"],["k","Type","sel",["Clay","Trip","Business","Other"]]])+(J.length?'<div class="soft">'+J.length+' idea'+(J.length>1?"s":"")+' in the jar</div>':'')+'</div>'}
 A.jarAdd=(i,v)=>{if((v.t||"").trim())D.jar.push({id:uid(),t:v.t.trim(),k:v.k||"Other"})};
 A.jarShake=()=>{if(D.jar.length){D.pull=D.jar[Math.floor(Math.random()*D.jar.length)];setTimeout(wowBurst,200)}else toast("Add your first idea first ✨",1)};
 const POOL=[["Clay","Make a tiny ring dish and glaze it in a color you’d never pick"],["Clay","Sculpt a miniature of your favorite tattoo as a charm"],["Clay","Handbuild an incense holder with a rough, raw edge"],["Clay","Press leaves from a trip into a clay tile"],["Trip","Take a road trip with no map: turn left at every third junction"],["Trip","Watch a sunrise somewhere you’ve never been"],["Trip","Find a waterfall you can reach by a short hike"],["Trip","Visit a small-town market and buy one thing you can’t name"],["Trip","Camp one night by the water and keep your phone away"],["Business","Sell 10 handmade clay earrings as a tiny pre-order drop"],["Business","Design a pouch with your own flash-style art and pre-sell it"],["Business","Print a mini zine of your drawings for a pop-up"],["Business","Thrift three black pieces, restyle them and resell"],["New","Take a pottery wheel class, just once"],["New","Try linocut printing with a cheap starter kit"],["New","Photograph the city at night with a single lens"],["New","Press wildflowers into a framed piece"],["New","Draw a flash sheet of nine tiny designs"],["New","Make a candle with your own signature scent"],["New","Have a solo coffee date with a sketchbook"],["New","Learn to stargaze: find three constellations"],["New","Write a letter to yourself a year from now"],["New","Paint with watercolor on a road trip, then gift it"],["New","Visit a gallery or studio you’ve never been to"]];
 function ideaJar(){const p=D.pull;return '<div class="card jar"><h2>Idea jar</h2><p class="soft">Add your own ideas. I’ll mix in surprises I think are very you, things you may not have tried yet. Shake it to see what comes out.</p>'+(p?'<div class="reveal"><span class="tag">'+(p.s==="mine"?"From your jar":"A surprise for you")+" · "+esc(p.k)+'</span><div class="rv">'+esc(p.t)+'</div><div class="frm"><button data-a="pullJust">Add to Just me</button><button class="ghost" data-a="pullTry">I tried it</button></div></div>':'')+'<div class="frm"><button data-a="jarShake">Shake the jar</button></div>'+form("jarAdd",[["t","Drop an idea in the jar"],["k","Type","sel",["Clay","Trip","Business","New","Other"]]])+(D.tried?'<div class="soft">New things tried: '+D.tried+'</div>':'')+'</div>'}
 A.jarShake=()=>{D.tp=D.tp||[];const all=D.jar.map(x=>({t:x.t,k:x.k,s:"mine",id:x.id})).concat(POOL.filter(x=>!D.tp.includes(x[1])).map(x=>({t:x[1],k:x[0],s:"surprise"})));if(!all.length){toast("You’ve tried everything I had. Add more ideas ✨");return}D.pull=all[Math.floor(Math.random()*all.length)];setTimeout(wowBurst,200)};
-A.pullJust=()=>{if(D.pull){D.just.push({id:uid(),n:D.pull.t,c:0,d:"",x:false});toast("Added to Just me ✓")}};
+A.pullJust=()=>{if(D.pull){D.just.push({id:uid(),n:D.pull.t,c:0,d:"",x:false});toast("Added to Just me")}};
 A.pullTry=()=>{const p=D.pull;if(!p)return;if(p.s==="mine")D.jar=D.jar.filter(x=>x.id!==p.id);else(D.tp=D.tp||[]).push(p.t);D.tried=(D.tried||0)+1;D.pull=null;setTimeout(wowBurst,150)};
 function weekStrip(){const t=today(),s=MC.over.sel;return '<div class="card"><h2>Week ahead</h2><div class="wk7">'+[...Array(7)].map((_,i)=>{const k=addD(t,i),ev=dayActivity(k);return '<button class="wd'+(k===t?" tdy":"")+(k===s?" sel":"")+'" data-a="msel" data-i="over" data-v="'+k+'"><small>'+new Date(k+"T00:00").toLocaleDateString("en-US",{weekday:"short"})+'</small><b>'+k.slice(8)+'</b><span>'+ev.slice(0,4).map(x=>'<u style="background:'+x.c+'"></u>').join("")+'</span></button>'}).join("")+'</div></div>'}
 A.mtoday=()=>{const n=new Date();MC.over={y:n.getFullYear(),m:n.getMonth(),sel:today()}};
@@ -1554,7 +1521,7 @@ if(!window.__gB){window.__gB=1;document.addEventListener("click",e=>{const b=e.t
  else if(a==="cskip"){const x=C.days[k];if(x&&x.st==="shown")x.st="skipped"}
  else if(a==="yes"){if(C.act){const h=C.h.find(x=>x.k===C.act.k&&x.st==="claimed");if(h){h.st="completed";h.done=d}C.act=null;petalRain(26)}}
  else if(a==="no"){const m=document.getElementById("gLm");if(m)m.textContent="You’re so close. Finish your coupon first, then come back. You’ve got this, and you deserve it.";return}
- gsv();(tab==="pdd"||tab==="bud")?gx():render()});setInterval(()=>{if(GS._d!==mnl()){GS._d=mnl();try{(tab==="pdd"||tab==="bud")?gx():render()}catch(e){}}if(GS.cp.act&&!document.getElementById("gLock"))gLock()},1500)}
+ gsv();(tab==="pdd"||tab==="bud")?gx():render()});try{GS._d=mnl()}catch(e){}setInterval(()=>{if(GS._d!==mnl()){GS._d=mnl();try{(tab==="pdd"||tab==="bud")?gx():render()}catch(e){}}if(GS.cp.act&&!document.getElementById("gLock"))gLock()},1500)}
 {const _r=render;render=function(){try{gSync()}catch(e){}_r.apply(this,arguments);try{gLock()}catch(e){}try{gx()}catch(e){}}}
 
 const gCy=t=>{const n=(GS.pts.t||{})[t]||0;return n&&n%50===0?50:n%50};
@@ -1769,12 +1736,13 @@ function meGrowth(){const X=MX(),t=today(),ym=t.slice(0,7),pm=(()=>{const d=new 
  const goals='<p class="soft">Gentle goals with a “why”. Update progress whenever you like. Slow is fine.</p>'+form("mgAdd",[["n","A personal goal"],["why","Why it matters to me (optional)"]])+(X.goals.length?X.goals.map(g=>'<div class="row" style="flex-wrap:wrap"><span class="g"><b class="'+(g.x?"done":"")+'">'+esc(g.n)+'</b>'+(g.why?'<div class="soft">'+esc(g.why)+'</div>':'')+mxBar(g.x?100:g.p||0)+'</span>'+(g.x?'<span class="tag">achieved 🌸</span>':'<input type="range" min="0" max="100" step="5" value="'+(g.p||0)+'" data-c="meG" data-i="'+g.id+'" aria-label="Progress" style="flex:1 1 120px"><span class="tag">'+(g.p||0)+'%</span>')+'<button class="ghost" data-a="mgDone" data-i="'+g.id+'">'+(g.x?"Reopen":"Achieved")+'</button>'+mxDel(g.id,"goals")+'</div>').join(""):'<p class="soft">What is one thing you would love to move toward?</p>');
  const books='<p class="soft">Track pages at your own pace. Unfinished books are always welcome.</p>'+form("mbAdd",[["t","Book title"],["pages","Total pages","number"]])+(X.books.length?X.books.map(b=>{const p=b.pages>0?Math.min(100,Math.round(b.read/b.pages*100)):0;return '<div class="row" style="flex-wrap:wrap"><span class="g"><b>'+esc(b.t)+'</b>'+mxBar(p)+'<div class="soft">'+b.read+' of '+b.pages+' pages · '+p+'%'+(p>=100?' · finished 🎉':'')+'</div></span><label class="soft" style="display:inline-flex;align-items:center;gap:4px;font-size:12px">Page <input type="number" min="0" style="width:80px;padding:3px 8px" value="'+b.read+'" data-c="meB" data-i="'+b.id+'"></label>'+mxDel(b.id,"books")+'</div>'}).join(""):'<p class="soft">Add something you are reading.</p>');
  const learn='<p class="soft">Courses, skills, clay, art, anything you are learning. Log a little time when you do it.</p>'+form("mlAdd",[["n","What I am learning"]])+(X.learn.length?X.learn.map(l=>{const tot=(l.log||[]).reduce((a,e)=>a+e[1],0);return '<div class="row" style="flex-wrap:wrap"><span class="g"><b>'+esc(l.n)+'</b><div class="soft">'+Math.round(tot/60*10)/10+' h total · '+(l.log||[]).length+' session'+((l.log||[]).length===1?'':'s')+'</div></span>'+[15,30,60].map(m=>'<button class="ghost" data-a="mlLog" data-i="'+l.id+'" data-v="'+m+'">+'+m+' min</button>').join("")+mxDel(l.id,"learn")+'</div>'}).join(""):'<p class="soft">Start with one small thing you are curious about.</p>');
- return '<div class="card"><h2>🌱 Personal growth</h2><p class="soft">No streaks to protect here. Missing a day does not take anything away.</p>'+
+ const wkd=[0,1,2,3,4,5,6].map(i=>addD(t,-i)),lmin=X.learn.reduce((a,l)=>a+(l.log||[]).filter(e=>wkd.includes(e[0])).reduce((s,e)=>s+e[1],0),0),
+ sm='<div class="wtr" style="gap:8px;margin:8px 0"><span class="tag">🎯 '+X.goals.filter(g=>!g.x).length+' open goal'+(X.goals.filter(g=>!g.x).length===1?"":"s")+'</span><span class="tag">🌸 '+X.goals.filter(g=>g.x).length+' achieved</span><span class="tag">📖 '+X.books.filter(b=>b.pages>0&&b.read>=b.pages).length+' book'+(X.books.filter(b=>b.pages>0&&b.read>=b.pages).length===1?"":"s")+' finished</span><span class="tag">🧠 '+Math.round(lmin/60*10)/10+' h learning this week</span></div>';
+ return '<div class="card"><h2>🌱 Personal growth</h2><p class="soft">No streaks to protect here. Missing a day does not take anything away.</p>'+sm+
  cat("mxg","🎯 Personal goals",'<span class="tag">'+X.goals.filter(g=>!g.x).length+' open</span>',goals)+
  cat("mxb","📖 Reading progress",'<span class="tag">'+X.books.length+'</span>',books)+
  cat("mxl","🧠 Learning &amp; self-development",'<span class="tag">'+X.learn.length+'</span>',learn)+
- cat("mxh","🕰️ Self-care history",'',mxHistory())+'</div>'+
- '<div class="card"><h2>📔 Monthly progress journal</h2><p class="soft">A soft look back. The numbers are filled in for you, and the writing is optional.</p>'+mxMonth(ym)+mxMonth(pm)+'</div>'}
+ cat("mxh","🕰️ Self-care history",'',mxHistory())+'</div>'}
 const mxAdd=(k,o)=>{MX()[k].push({id:uid(),...o})};
 A.mgAdd=(i,v)=>{if((v.n||"").trim())mxAdd("goals",{n:v.n.trim(),why:(v.why||"").trim(),p:0,x:false})};
 A.mgDone=i=>{const g=MX().goals.find(x=>x.id===i);if(g){g.x=!g.x;if(g.x){g.p=100;setTimeout(wowBurst,200)}}};
@@ -1816,9 +1784,354 @@ function ovAttention(){const t=today(),A_=[],H=[],G=[];const dd=(a,b)=>Math.roun
  (H.length?'<p class="eyebrow" style="text-align:left;margin-top:12px">Already handled today</p><div style="display:flex;flex-wrap:wrap;gap:6px">'+H.slice(0,8).map(x=>'<span class="tag">'+esc(x)+'</span>').join("")+'</div>':'')+'</div>'}
 {const _r=render;render=function(){const r=_r.apply(this,arguments);try{if(tab==="over"){const f=$("#m").querySelector(".card");if(f)f.insertAdjacentHTML("afterend",ovAttention())}}catch(e){}return r}}
 /* ===== end Overview patch ===== */
+/* ===== Phase 3 · Step 0: safety backup + frozen Budget snapshot.
+   ADDITIVE ONLY: reads data, never edits a financial record. Writes only its own keys (lhP3Snaps, lhP3Meta),
+   and writes budgetBuddy / lhUndo ONLY when you press a Restore button and confirm. ===== */
+(function(){
+const SK="lhP3Snaps",MK="lhP3Meta",SKIP=["lhUndo",SK,MK],ID=s=>document.getElementById(s);
+const say=(t,ok)=>{const m=ID("p3m");if(m){m.textContent=t;m.style.color=ok===false?"#ff8fa8":""}};
+const rj=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const wj=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const sum=a=>a.reduce((x,y)=>x+(+y||0),0);
+const stamp=()=>{const p={};new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Manila",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return p.year+"-"+p.month+"-"+p.day+" "+(p.hour==="24"?"00":p.hour)+":"+p.minute+" (Manila)"};
+const cy=s=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return "cyrb53:"+(4294967296*(2097151&h2)+(h1>>>0)).toString(16)};
+async function H(s,algo){if(algo!=="cyrb53"){try{if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return "sha256:"+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}}catch(e){}}return cy(s)}
+const algoOf=fp=>String(fp||"").split(":")[0];
+const budget=()=>{try{return JSON.parse(localStorage.getItem("budgetBuddy")||"null")}catch(e){return null}};
+const cnt=b=>({payouts:(b.inc||[]).length,bills:(b.fix||[]).length,spending:(b.vr||[]).length,debts:(b.debts||[]).length,debtPayments:(b.debts||[]).reduce((s,d)=>s+((d.pay||[]).length),0),accounts:(b.acc||[]).length,needs:(b.need||[]).length,goals:(b.goals||[]).length,emergencyEntries:((b.ef||{}).dep||[]).length,paidMarks:Object.keys(b.paid||{}).length});
+const tot=b=>({accounts:sum((b.acc||[]).map(a=>a.bal)),debtsLeft:sum((b.debts||[]).map(d=>Math.max(0,(+d.start||0)-sum((d.pay||[]).map(p=>p.a)))))});
+const label={payouts:"payouts",bills:"bills",spending:"spending entries",debts:"debts",debtPayments:"debt payments",accounts:"accounts",needs:"needs list items",goals:"goals",emergencyEntries:"emergency-fund entries",paidMarks:"bill paid marks"};
+const dataObj=src=>{const o={};Object.keys(src).filter(k=>!SKIP.includes(k)).sort().forEach(k=>o[k]=typeof src[k]==="string"?src[k]:JSON.stringify(src[k]));return o};
+const liveAll=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);o[k]=localStorage.getItem(k)}return o};
+const diffCnt=(a,b)=>Object.keys(label).filter(k=>a[k]!==b[k]).map(k=>label[k]+" "+a[k]+" → "+b[k]);
+function dl(name,text){const bl=new Blob([text],{type:"application/json"}),u=URL.createObjectURL(bl),l=document.createElement("a");l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+const day=()=>stamp().slice(0,10);
+const php0=n=>"₱"+(+n||0).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
+
+async function doBackup(){
+ try{const d=dataObj(liveAll()),fp=await H(JSON.stringify(d)),b=budget();
+  dl("scys-life-hub-P3-backup-"+day()+".json",JSON.stringify(d));
+  const m=rj(MK,{backups:[]});m.backups=m.backups||[];m.backups.unshift({at:stamp(),fp,keys:Object.keys(d).length,bud:b?cnt(b):null});m.backups=m.backups.slice(0,10);wj(MK,m);
+  say("Backup file downloaded ✓ ("+Object.keys(d).length+" data items). Now tap “Verify a backup file” and pick that file to prove it can be recovered.");list()}
+ catch(e){say("The backup could not be created: "+e.message+". Nothing was changed.",false)}}
+
+async function doSnap(){
+ const raw=localStorage.getItem("budgetBuddy");
+ if(!raw)return say("There is no Budget data on this device yet, so there is nothing to freeze. Nothing was changed.",false);
+ let b;try{b=JSON.parse(raw)}catch(e){return say("Budget data could not be read, so no snapshot was made. Nothing was changed.",false)}
+ const s={id:"s"+Date.now().toString(36),at:stamp(),fp:await H(raw),len:raw.length,raw,cnt:cnt(b),tot:tot(b)},L=rj(SK,[]);L.push(s);
+ try{wj(SK,L)}catch(e){return say("Not enough storage on this device to keep a snapshot. Use “Download” on a snapshot or free some space. Nothing was changed.",false)}
+ const back=rj(SK,[]).find(x=>x.id===s.id);
+ if(!back||back.raw!==raw)return say("The snapshot did not save correctly. Please try again.",false);
+ say("Snapshot frozen ✓ ("+s.at+"). Now tap “Verify” on it.");list()}
+
+async function vSnap(id){
+ const s=rj(SK,[]).find(x=>x.id===id);if(!s)return say("Snapshot not found.",false);
+ const L=[];let ok=true;const chk=(g,t)=>{L.push((g?"✓ ":"✗ ")+t);if(!g)ok=false};
+ chk((await H(s.raw,algoOf(s.fp)))===s.fp,"Snapshot contents match their fingerprint (not damaged)");
+ let b=null;try{b=JSON.parse(s.raw)}catch(e){}chk(!!b,"Snapshot is readable as Budget data");
+ if(b){const c=cnt(b);chk(diffCnt(s.cnt,c).length===0,"Record counts match what was frozen");
+  const live=budget();
+  if(live){const same=localStorage.getItem("budgetBuddy")===s.raw;L.push(same?"✓ Identical to your live Budget right now":"ℹ Your live Budget has changed since this snapshot: "+(diffCnt(c,cnt(live)).join("; ")||"same counts, some values edited"))}
+  L.push("ℹ In this snapshot: accounts total "+php0(s.tot.accounts)+" · debts remaining "+php0(s.tot.debtsLeft)+". Check these against your real accounts.")}
+ L.push("✓ Recovery path ready: “Restore Budget only” puts exactly this snapshot back (with a safety copy and Undo).");
+ const m=rj(MK,{backups:[]});m.verifiedSnap=ok?{id:s.id,at:stamp()}:null;try{wj(MK,m)}catch(e){}
+ say((ok?"SNAPSHOT VERIFIED\n":"SNAPSHOT PROBLEM\n")+L.join("\n"),ok);list()}
+
+async function vFile(text){
+ const L=[];let ok=true;const chk=(g,t)=>{L.push((g?"✓ ":"✗ ")+t);if(!g)ok=false};
+ let o;try{o=JSON.parse(String(text||"").trim())}catch(e){}
+ if(!o||typeof o!=="object"||Array.isArray(o)){say("NOT RECOVERABLE\n✗ That file is not a readable backup. Nothing was changed.",false);return}
+ const d=dataObj(o);chk("budgetBuddy" in d,"Contains your Budget data");L.push(["myLifeHub","pddTracker"].map(k=>(k in d?"✓ ":"ℹ ")+(k==="myLifeHub"?"Life Hub data":"PDD data")+(k in d?" included":" not on this device")).join(" · "));
+ let fb=null;try{fb=JSON.parse(d.budgetBuddy||"null")}catch(e){}chk(!!fb,"Budget data inside the file is readable");
+ const s0=JSON.stringify(d),fa=await H(s0),fb2=cy(s0),m=rj(MK,{backups:[]}),hit=(m.backups||[]).find(x=>x.fp===fa||x.fp===fb2),fp=hit?hit.fp:fa;
+ chk(!!hit,hit?"File matches the backup you created on "+hit.at+" (not damaged or edited)":"File does not match any backup made on this device. It may be from another device or an older one.");
+ let allSame=true;const liveD=dataObj(liveAll()),diffK=[];Object.keys(d).forEach(k=>{if(liveD[k]!==d[k]){allSame=false;diffK.push(k)}});Object.keys(liveD).forEach(k=>{if(!(k in d)){allSame=false;diffK.push(k+" (not in file)")}});
+ L.push(allSame?"✓ Identical to your data right now":"ℹ Differs from your data right now in: "+diffK.join(", ")+" (normal if you've used the app since)");
+ if(fb)L.push("ℹ File holds: "+Object.keys(label).map(k=>cnt(fb)[k]+" "+label[k]).join(", ")+" · accounts total "+php0(tot(fb).accounts));
+ L.push("✓ To recover: use the existing “Restore from file” above (it asks first and keeps an Undo copy).");
+ const mm=rj(MK,{backups:[]});mm.verifiedFile=(ok&&hit)?{fp,at:stamp()}:null;try{wj(MK,mm)}catch(e){}
+ say((ok?"BACKUP FILE VERIFIED\n":"BACKUP FILE PROBLEM\n")+L.join("\n"),ok);list()}
+
+function restoreSnap(id){
+ const s=rj(SK,[]).find(x=>x.id===id);if(!s)return;
+ if(!confirm("Restore ONLY your Budget to the snapshot from "+s.at+"? Anything you changed in Budget since then will be replaced. A safety copy of everything is saved first, and you can use “Undo last import”."))return say("Cancelled. Nothing was changed.");
+ try{localStorage.setItem("lhUndo",JSON.stringify({at:new Date().toISOString(),d:(()=>{const o=liveAll();delete o.lhUndo;return o})()}))}catch(e){return say("Could not save a safety copy, so nothing was changed.",false)}
+ localStorage.setItem("budgetBuddy",s.raw);say("Budget restored from the snapshot ✓ reloading…");setTimeout(()=>location.reload(),500)}
+function dlSnap(id){const s=rj(SK,[]).find(x=>x.id===id);if(!s)return;let b=null;try{b=JSON.parse(s.raw)}catch(e){}
+ dl("scys-budget-snapshot-"+s.at.slice(0,10)+"-"+s.id+".json",JSON.stringify({format:"lh-budget-snapshot-v1",at:s.at,fp:s.fp,data:b}));say("Snapshot file downloaded ✓. It also works with the Budget tab’s own Import.")}
+
+function list(){const e=ID("p3l");if(!e)return;const m=rj(MK,{backups:[]}),L=rj(SK,[]);let h="";
+ const bk=(m.backups||[])[0];
+ h+='<p class="soft" style="font-size:13px">Last backup file: '+(bk?esc(bk.at):"none yet")+" · verified: "+(m.verifiedFile?"yes ✓":"not yet")+"</p>";
+ h+=L.length?L.map(s=>'<div class="row"><span class="g">🧊 Snapshot '+esc(s.at)+'<div class="soft">'+s.cnt.spending+" spending · "+s.cnt.debts+" debts · "+s.cnt.accounts+" accounts · "+((m.verifiedSnap&&m.verifiedSnap.id===s.id)?"verified ✓":"not verified")+'</div></span><button class="ghost" data-p3="vs" data-id="'+s.id+'">Verify</button><button class="ghost" data-p3="ds" data-id="'+s.id+'">Download</button><button class="ghost" data-p3="rs" data-id="'+s.id+'">Restore Budget only</button></div>').join(""):'<p class="soft" style="font-size:13px">No snapshot yet.</p>';
+ h+='<p style="margin:8px 0 0"><b>'+(ready()?"✅ Step 0 complete: safe to start Step 1.":"⏳ Step 0 not complete yet (needs a verified backup file and a verified snapshot).")+"</b></p>";e.innerHTML=h}
+function ready(){const m=rj(MK,{});return !!(m.verifiedFile&&m.verifiedSnap&&rj(SK,[]).some(s=>s.id===m.verifiedSnap.id))}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-p3]");if(!b)return;const a=b.dataset.p3,id=b.dataset.id;
+ if(a==="bk")doBackup();else if(a==="snap")doSnap();else if(a==="vs")vSnap(id);else if(a==="ds")dlSnap(id);else if(a==="rs")restoreSnap(id);else if(a==="vfile")ID("p3f").click()});
+document.addEventListener("change",e=>{if(e.target.id!=="p3f")return;const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>vFile(r.result);r.readAsText(f);e.target.value=""});
+window.P3={ready,version:"step0"};list();
+})();
+
 lockScreen();
 render();
 setInterval(clock,20000);
+</script>
+<script>
+/* ===== Me tab personal layer (data in D.me2) ===== */
+(function(){
+"use strict";
+const DEF=()=>({as:{},jn:[],led:{},mood:{},note:{},sp:{},rare:null,rareH:[],rareLast:"",arch:[],jr:{},gr:{},wk:{},win:[],lt:{},fu:{f:{},letters:[]},jar:{recent:[],fav:[],done:[],custom:[],cur:null},col:{},cal:"",ver:1});
+const M=()=>{const o=D.me2||{},d=DEF();D.me2=Object.assign(d,o);["led","mood","note","sp","jr","gr","wk","lt","col"].forEach(k=>{if(!D.me2[k]||typeof D.me2[k]!=="object")D.me2[k]=d[k]});D.me2.fu=Object.assign({f:{},letters:[]},D.me2.fu);D.me2.jar=Object.assign(d.jar,D.me2.jar);return D.me2};M();
+const UI={sel:null,open:false,photo:"",tab:"all"};
+const H=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h};
+const T0=()=>today(),dd=(a,b)=>Math.round((new Date(a+"T12:00")-new Date(b+"T12:00"))/864e5);
+const wkKey=d=>{const x=new Date(d+"T12:00");return addD(d,-((x.getDay()+6)%7))};
+const nice=d=>new Date(d+"T12:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(D));return true}catch(e){return false}};
+function award(k,p,why){const m=M();if(m.led[k])return 0;m.led[k]={p,why,d:T0()};D.petalX=(D.petalX||0)+p;return p}
+const card=(t,desc,body,cls)=>`<div class="card m2 ${cls||""}" data-m2t="${esc(t)}"><h2>${esc(t)}</h2><div class="m2b">${body}</div></div>`;
+const ta=(f,l,v,r)=>`<label class="m2l">${esc(l)}<textarea data-f="${f}" rows="${r||2}">${esc(v||"")}</textarea></label>`;
+const inp=(f,l,v,t)=>`<label class="m2l">${esc(l)}<input data-f="${f}" type="${t||"text"}" value="${esc(v||"")}"></label>`;
+const btn=(a,l,x,c)=>`<button class="${c||"ghost"}" data-m2="${a}" ${x||""}>${l}</button>`;
+const vals=r=>{const o={};r.querySelectorAll("[data-f]").forEach(e=>o[e.dataset.f]=e.value.trim());return o};
+const any=o=>Object.values(o).some(v=>String(v).length>=2);
+/* ---------- pools ---------- */
+const E=["Roll a tiny clay bead or ball just to feel the texture","Write a four-line poem about something on your desk","Rearrange one shelf so it looks like a tiny gallery","Fold a small paper charm from scrap paper","Write down a sentence you overheard and liked","Decorate a plain envelope or tag with patterns, stickers or tape","Build a tiny scene on your desk from objects around you","Tear paper into a small abstract collage","Braid thread or yarn into a keychain-sized charm","Write a postcard you will never send","Wrap a small everyday object like a gift","Describe three colors you saw today in poetic words","Fold one origami piece you have never tried","Make a one-page mini zine from scraps"];
+const C=["Sculpt a tiny food item smaller than your thumb","Write a poem using only words from a random book page","Make a pair of miniatures: a chair and a lamp","Make a texture sampler: press five household objects into clay or dough","Write a two-paragraph story starting with: The last jar on the shelf","Build a small paper house with one glowing window","Invent a tiny shop, then write its name, tagline and menu","Make a handmade bookmark from found materials","Make a tiny charm for Chi","Build a small web page that shows one sentence you love","Write the menu of your dream cafe","Turn a bottle cap into a miniature planter"];
+const R=[["Clay Character","Sculpt a miniature clay character with its own personality","Clay"],["Tiny Keepsake Dish","Make a small clay trinket dish by hand","Clay"],["Clay Memory","Sculpt a miniature version of something meaningful to you","Clay"],["Three Tiny Treats","Make a mini clay collection of three tiny treats","Clay"],["An Original Poem","Write an original short poem and read it aloud once","Poem"],["Memory Collage","Create a small collage inspired by a personal memory","Handmade"],["A Handmade Gift","Make a small handmade gift for someone or for yourself","Handmade"],["Unconventional Miniature","Make a miniature artwork using unconventional materials","Art experiment"],["Tiny Decorative Object","Make a tiny decorative object for your space","Handmade"],["Letter to Future Me","Write a letter to your future self about who you are becoming","Poem"]];
+const MOODS=["Happy","Calm","Grateful","Motivated","Tired","Anxious","Overwhelmed","Sad","Uncertain","Peaceful"];
+const MCOL={Happy:"#ffd27f",Calm:"#8fe3b0",Grateful:"#ff85ab",Motivated:"#f3c9a8",Tired:"#7fb5ff",Anxious:"#ff8f6b",Overwhelmed:"#c97b9c",Sad:"#8a9bd6",Uncertain:"#a99bff",Peaceful:"#9fd8cf"};
+const LEG={Happy:0,Grateful:1,Calm:2,Peaceful:2,Motivated:0,Uncertain:3,Tired:4,Sad:4,Anxious:5,Overwhelmed:5};
+const QS=[["Self-worth","You are not a project to be fixed. You are a person to be known."],["Discipline","Discipline is a way of keeping a promise to yourself, not a way of punishing yourself."],["Independence","Independence is built quietly: one bill paid, one boundary held, one decision made alone."],["Growth","You are allowed to outgrow versions of yourself that once kept you safe."],["Confidence","Confidence is not certainty. It is deciding to begin while still unsure."],["Creativity","Make the small strange thing. Its only job is to exist."],["Money","Financial freedom starts with giving every peso a job and every worry a number."],["Trust","Trust yourself in small things and big things will follow."],["Future","You are not behind. You are building at your own pace."],["Respect","Self-respect sounds like a calm no and a clear yes."],["Maturity","Emotional maturity is feeling the whole feeling without letting it drive."],["Comfort","Being comfortable alone is a skill, and you are practicing it beautifully."],["Rest","Rest is part of the work, not a reward for finishing it."],["Skill","Everyone you admire was once a beginner holding unsteady hands."],["Self-worth","Your worth is not measured by your productivity today."],["Creativity","Clay does not need to be perfect to hold your fingerprints."],["Career","Build skills that make your options wider than your fears."],["Discipline","Do the next small thing, kindly and on time."],["Growth","Healing is not linear, and neither is becoming."],["Trust","You have survived every day you thought you could not."],["Independence","A life of your own is made, not found."],["Confidence","Take up the space. You were invited the moment you arrived."],["Respect","Not everyone needs to understand your path. You only need to walk it."],["Maturity","Choose peace over proving a point."],["Future","Future you is quietly grateful for what you do today."],["Money","Wealth begins as a habit long before it is a number."],["Comfort","Soft does not mean weak."],["Creativity","Make things with your own hands. They remember you."]];
+const IDEAS=[["Things to try","Bake something you have never baked"],["Things to try","Try a new drink at a cafe you have not been to"],["Places","Visit a small museum or gallery"],["Places","Take a slow walk to a park you do not usually visit"],["Places","Find a quiet cafe and write for an hour"],["Creative","Sculpt a tiny clay animal from memory"],["Creative","Make a miniature clay version of your favorite snack"],["Creative","Write a poem on the back of a receipt"],["Creative","Make a handmade card for no reason"],["Creative","Paint or color a stone, no drawing skills needed"],["Challenge","Spend one evening phone-free"],["Challenge","Say no to one thing that drains you"],["Challenge","Cook a full meal from what you already have"],["Skills","Learn five words in a new language"],["Skills","Watch a beginner tutorial on a skill you have wondered about"],["Skills","Learn one spreadsheet formula you have never used"],["Skills","Build a tiny automation that saves you ten minutes"],["Make","Make a bookmark from scrap paper"],["Make","Make a tiny charm to hang on your bag"],["Make","Make a mini zine about this month"],["Experience","Watch the sunset from somewhere new"],["Experience","Listen to an album front to back with nothing else"],["Experience","Try a guided meditation lying down"],["Small adventure","Take a different route home"],["Small adventure","Photograph ten interesting textures on a walk"],["Small adventure","Visit a market and buy one thing you have never tasted"],["Self-care","Take a long shower and use your best-smelling products"],["Self-care","Do a gentle face mask and listen to soft music"],["Self-care","Go to bed thirty minutes earlier tonight"],["Bored","Reorganize one drawer into something pretty"],["Bored","Make a playlist for a feeling"],["Bored","Rewatch a comfort movie scene"],["Bored","Write a list of 20 things you like"],["Inspiration","Browse pictures of miniature art and note what you love"],["Inspiration","Read a few pages of a poetry book"],["Inspiration","Visit a stationery or craft shop and just look"],["Future dreams","Write about your ideal ordinary Tuesday five years from now"],["Future dreams","List three places you want to live or visit"],["Future dreams","Sketch the layout of your dream workspace with words"],["Life is interesting","Learn the story behind a word you use often"],["Life is interesting","Start a tiny collection of something free, like leaves or stamps"],["At home","Set up a small clay corner on your desk"],["At home","Rearrange your room for a fresh feeling"],["At home","Make a tiny indoor garden from a cup"],["Independence","Review your budget and give one peso a new job"],["Independence","Learn one adult skill, like reading a lease or a bill"],["Independence","Cook and freeze a meal for a busy day"],["Independence","Update your resume with one new accomplishment"],["Things to try","Try a new hairstyle or nail look that feels like you"],["Experience","Dance to two songs in your room"],["Small adventure","Have breakfast somewhere you can watch people"],["Creative","Write the first paragraph of a story you may never finish"],["Make","Wrap a small gift for future you"],["Future dreams","Create a tiny vision board with words only"],["Self-care","Stretch slowly for ten minutes"],["Skills","Practice typing or a code snippet for fifteen minutes"]];
+IDEAS.push(...[["Clay & art", "Make a pinch pot and let it dry on the windowsill"], ["Clay & art", "Press a leaf or flower into soft clay and keep the print"], ["Clay & art", "Doodle for ten minutes without lifting your pen"], ["Clay & art", "Make a tiny clay version of something from your bag"], ["Clay & art", "Copy a color palette from a photo you love"], ["Clay & art", "Paint a small canvas with only two colors"], ["Clay & art", "Try a new texture tool on clay, like a fork or a toothbrush"], ["Clay & art", "Make a tiny sculpted face and give it a name"], ["Cozy night", "Make a warm drink and drink it slowly with no screen"], ["Cozy night", "Build a blanket nest and read one chapter"], ["Cozy night", "Light a candle and write down three good moments from the week"], ["Cozy night", "Watch something gentle you have seen a hundred times"], ["Cozy night", "Do a slow skincare night with your favorite music"], ["Cozy night", "Fold laundry while listening to a podcast you love"], ["Cozy night", "Make a cozy corner with one lamp and one soft thing"], ["Outdoors", "Walk for twenty minutes and notice five green things"], ["Outdoors", "Sit outside for ten minutes and just listen"], ["Outdoors", "Find the oldest tree near you and say hello"], ["Outdoors", "Take a photo of the sky at the same spot twice today"], ["Outdoors", "Walk the long way to somewhere you usually rush"], ["Outdoors", "Collect three small natural things to draw later"], ["Food", "Make a snack plate that looks pretty, just for you"], ["Food", "Try a fruit you rarely buy"], ["Food", "Cook one new recipe from a screenshot you saved"], ["Food", "Pack a lunch you are excited to open"], ["Food", "Make a smoothie with a color you have not tried"], ["Food", "Plan three dinners for next week and write the list"], ["Kind to others", "Send a message to someone you have been thinking about"], ["Kind to others", "Leave a kind comment on something a friend made"], ["Kind to others", "Share a song with a friend and say why"], ["Kind to others", "Thank someone who helped you recently"], ["Kind to others", "Ask a loved one for their favorite memory of you two"], ["Mind & focus", "Write down everything on your mind, then circle one thing"], ["Mind & focus", "Do a five-minute brain dump before bed"], ["Mind & focus", "Choose one task and work on it for twenty-five quiet minutes"], ["Mind & focus", "Unfollow or mute three things that make you feel small"], ["Mind & focus", "Write one kind sentence to yourself and put it somewhere visible"], ["Mind & focus", "Pause for three slow breaths before each meal today"], ["With Chi", "Take Chi on a slow sniffing walk and let them choose the route"], ["With Chi", "Take a photo of Chi in nice light"], ["With Chi", "Make a tiny list of Chi's funniest habits"], ["With Chi", "Spend ten minutes just sitting near Chi, no phone"], ["Money-smart", "Check one subscription and decide to keep or cancel it"], ["Money-smart", "Write what one peso could become if you saved it for a month"], ["Money-smart", "Move a small amount to your emergency fund"], ["Money-smart", "Sort your last week of spending into needs and wants"], ["Money-smart", "Add one thing to your cooldown list instead of buying it"], ["Learning", "Watch a short video about a craft you have never tried"], ["Learning", "Read one article about something you know nothing about"], ["Learning", "Write down three questions you are curious about"], ["Learning", "Learn how one everyday thing is made"], ["Learning", "Teach someone, or an imaginary student, one thing you know"], ["Reset", "Clear just your desk surface, nothing else"], ["Reset", "Delete ten photos you do not need"], ["Reset", "Open a window and reset your room for five minutes"], ["Reset", "Pick an outfit for tomorrow and set it out"], ["Reset", "Clean one small thing that has been bothering you"], ["Tiny joy", "Buy yourself one flower or a tiny plant"], ["Tiny joy", "Write a thank-you note to your past self"], ["Tiny joy", "Take a mirror selfie in an outfit you feel good in"], ["Tiny joy", "Put on a song from when you were fifteen"], ["Tiny joy", "Make something smell lovely, like a room, a drawer or yourself"], ["Tiny joy", "Give yourself a small compliment out loud"]]);
+const GROW=["What I am learning about myself","New things I learned","Habits I am developing","Things I am becoming better at","Things I am letting go of","Lessons from a difficult experience","Confidence and independence","Financial and career growth","Skills I want to develop","My future vision","Things I am proud of","Things I want to change","What I want to become better at"];
+const WRAP=[["happy","Highlights of the week"],["rem","Memorable moments"],["did","Small accomplishments"],["proud","Big accomplishments"],["learn","Lessons and things I learned"],["feel","How I felt this week"],["hard","What challenged me"],["leave","Things I want to leave behind"],["better","Gentle intentions for the coming week"]];
+const JR={grat:["Gratitude journal",[["a","Grateful for (1)"],["b","Grateful for (2)"],["c","Grateful for (3)"],["smile","A little thing that made me smile"],["app","Something I appreciated today"],["moment","A moment I want to remember"]]],love:["Self-love journal",[["love","Something I love about myself"],["did","Something I did well today"],["hear","Something I deserve to hear"],["prom","A promise I want to make to myself"],["accept","Something I am learning to accept about myself"]]],thoughts:["My thoughts",[["mind","What is on my mind"],["letgo","Something I want to let go of"],["unsaid","Something I have not said out loud"],["keep","A thought I want to remember"],["letter","A letter to myself"]]]};
+const LT=["Favorite things","Things that make me happy","Current interests","Things I want to experience","Favorite memories","Things that comfort me","Favorite creative activities","Current obsessions","Interests and hobbies","Little preferences"];
+const FU=[["goals","Future goals"],["life","Dream lifestyle"],["who","The person I want to become"],["career","Career dreams"],["money","Financial goals"],["exp","Experiences I want to have"],["personal","Personal goals"],["places","Places I want to go"]];
+/* ---------- Art Spark ---------- */
+function rareTick(){const m=M(),t=T0();
+ if(m.rare&&m.rare.exp<t&&!m.rare.done){m.rareH.push(Object.assign({},m.rare,{st:"expired"}));m.rare=null}
+ if(m.rare&&m.rare.done)m.rare=null;
+ if(!m.rare){const gap=m.rareLast?dd(t,m.rareLast):99;
+  if(gap>=10&&H(t+"r")%3===0||(!m.rareLast&&H(t+"r")%2===0)){const used=m.rareH.map(x=>x.i),free=R.map((r,i)=>i).filter(i=>!used.includes(i)),pool=free.length?free:R.map((r,i)=>i),clay=pool.filter(i=>R[i][2]==="Clay"),pick=(clay.length&&H(t)%2===0?clay:pool)[H(t+"p")%(clay.length&&H(t)%2===0?clay.length:pool.length)];
+   m.rare={i:pick,start:t,exp:addD(t,6)};m.rareLast=t;if(!free.length)m.rareH=[]}}}
+function choices(){const m=M(),t=T0(),out=[],e1=H(t+"e")%E.length,c1=H(t+"c")%C.length;
+ out.push({id:"e"+e1,k:"Everyday spark",t:E[e1],p:1});out.push({id:"c"+c1,k:"Creative challenge",t:C[c1],p:2});
+ if(m.rare)out.push({rare:1});else{let e2=(e1+1+H(t+"x")%(E.length-1))%E.length;out.push({id:"e"+e2,k:"Everyday spark",t:E[e2],p:1})}
+ return out.slice(0,3)}
+/* ---------- Art Spark v2: three daily rolls, one activity per roll ---------- */
+const AS_MAX=3;
+function asDay(t){const m=M();if(!m.as||typeof m.as!=="object")m.as={};const d=m.as[t]=m.as[t]||{r:[]};if(!Array.isArray(d.r))d.r=[];return d}
+function asActive(d){return d.r.find(x=>x.s==="open"||x.s==="picked")}
+function asRoll(t){const m=M(),d=asDay(t);if(d.r.length>=AS_MAX||asActive(d))return false;
+ const seen=new Set();Object.keys(m.as).forEach(k=>{if(/^\d{4}-\d\d-\d\d$/.test(k)&&dd(t,k)<=14&&dd(t,k)>=0)(m.as[k].r||[]).forEach(x=>{if(k===t||x.s==="done")seen.add(x.id)})});
+ const kind=Math.random()<.4?"c":"e",src=kind==="c"?C:E;let pool=src.map((x,i)=>kind+i).filter(id=>!seen.has(id));if(!pool.length)pool=src.map((x,i)=>kind+i);
+ const id=pool[Math.floor(Math.random()*pool.length)],i=+id.slice(1);
+ d.r.push({n:d.r.length,id,k:kind==="c"?"Creative challenge":"Everyday spark",t:src[i],p:kind==="c"?2:1,s:"open"});return true}
+function rareBox(m,t){
+ if(m.rare){const r=R[m.rare.i],left=dd(m.rare.exp,t)+1,dots=[0,1,2,3,4,5,6].map(i=>`<i class="${i<left?"l":""}"></i>`).join("");
+  return `<div class="m2sp rare"><span class="m2tag">Rare Art Spark - ${esc(r[2])}</span><b>${esc(r[0])}</b><p class="soft">${esc(r[1])}</p><div class="m2rd" aria-hidden="true">${dots}</div><small>Open until ${nice(m.rare.exp)} - ${left} day${left>1?"s":""} left, then it fades. Worth 6 bonus petals and a place in your archive.</small>`+(UI.open?`<div class="m2f">${inp("title","Title",r[0])}${ta("desc","About it (optional)","",2)}<label class="m2l">Photo (optional)<input type="file" accept="image/*" data-m2file="photo"></label><span class="soft" id="m2ph">${UI.photo?"Photo attached":""}</span>${btn("rareDone","Complete and add to archive","","")} ${btn("rareClose","Not yet")}</div>`:btn("rareOpen","I made it"))+`</div>`}
+ const H2=m.rareH||[],dn=H2.filter(x=>x.st==="done").length,ms=H2.filter(x=>x.st==="expired").length;
+ return (dn||ms)?`<p class="soft m2rh">Rare sparks so far: ${dn} made, ${ms} missed. The next one appears when it is ready.</p>`:""}
+function artSpark(){rareTick();const m=M(),t=T0(),d=asDay(t),left=AS_MAX-d.r.length,act=asActive(d);
+ let b=`<div class="m2asn">${[0,1,2].map(i=>{const x=d.r[i];return `<i class="${x?(x.s==="done"?"on":x.s==="skipped"?"sk":"us"):""}"></i>`}).join("")}<small>${left} roll${left===1?"":"s"} left today</small></div>`;
+ d.r.forEach(x=>{
+  if(x.s==="done")b+=`<div class="m2sp"><span class="m2tag">${esc(x.k)}</span><p>${esc(x.t)}</p><small class="m2ok">Done - ${x.p} petal${x.p>1?"s":""} earned${x.id[0]==="c"?" - saved to your archive":""}</small></div>`;
+  else if(x.s==="skipped")b+=`<div class="m2sp skp"><span class="m2tag">Skipped</span><p>${esc(x.t)}</p></div>`;
+  else b+=`<div class="m2sp"><span class="m2tag">${esc(x.k)}${x.s==="picked"?" - your pick":""}</span><p>${esc(x.t)}</p><small class="soft">Worth ${x.p} petal${x.p>1?"s":""}</small><div class="m2f">`+(x.s==="open"?btn("asPick","I will do this",`data-n="${x.n}"`,"")+" "+btn("asSkip","Skip",`data-n="${x.n}"`):btn("asDone","I did it",`data-n="${x.n}"`,"")+" "+btn("asSkip","Not now",`data-n="${x.n}"`))+`</div></div>`});
+ if(!act&&left>0)b+=`<div class="m2f">${btn("asRoll",d.r.length?"Roll again":"Roll my first spark","","")}</div>`;
+ else if(!act&&left===0)b+=`<p class="soft">That was all three rolls for today. Fresh ones tomorrow.</p>`;
+ const old=Object.keys(m.sp||{}).filter(k=>k.indexOf(t+"|")===0).length;if(old)b+=`<p class="soft m2rh">Also done earlier today: ${old} spark${old>1?"s":""}.</p>`;
+ return card("Art Spark of the day","Three rolls a day, one idea per roll. Pick it, skip it, or come back tomorrow.",b+rareBox(m,t),"m2art")}
+/* ---------- Check-in ---------- */
+function hist(){const m=M(),ds=[...new Set(Object.keys(m.mood).concat(Object.keys(D.mood||{}),Object.keys(m.note),Object.keys(D.water||{}).filter(k=>D.water[k]>0)))].sort().reverse().slice(0,45);
+ return ds.length?`<details class="m2det"><summary>Previous check-ins (${ds.length})</summary>${ds.map(d=>`<div class="m2h"><b>${nice(d)}</b> ${m.mood[d]||(D.mood||{})[d]||"no mood"} - water ${(D.water||{})[d]||0}/8${m.note[d]?`<p>${esc(m.note[d])}</p>`:""}</div>`).join("")}</details>`:""}
+
+function checkin(){const m=M(),t=T0(),cur=m.mood[t],w=D.water[t]||0;
+ return card("Daily check-in","How are you, really? One mood a day, and you can change it.",`<div class="m2chips">${MOODS.map(x=>`<button class="m2chip ${cur===x?"on":""}" style="--c:${MCOL[x]}" data-m2="mood" data-v="${x}"><i></i>${x}</button>`).join("")}</div><div class="m2wat"><span class="soft">Water</span>${Array.from({length:8},(_,i)=>`<u class="${i<w?"f":""}"></u>`).join("")}<span class="soft">${w}/8</span><button class="chip" data-a="wat" data-v="-1">-</button><button class="chip" data-a="wat" data-v="1">+</button></div>${m.note[t]?`<div class="m2h"><small class="soft">Saved today</small><p style="white-space:pre-wrap">${esc(m.note[t])}</p></div>`:""}${ta("note","Add a short note (optional)","",2)}${btn("noteSave","Save note")}${hist()}`)}
+/* ---------- Journals ---------- */
+
+const JP=["What is on my mind today?","Something I want to remember.","Something I am proud of.","Something I learned.","A thought I want to let go of.","Dear me,"];
+(function(){const m=M();if(!Array.isArray(m.jn))m.jn=[];if(!m.mig){const old=D.diary||[];old.forEach(e=>m.jn.push({id:e.id||uid(),d:e.d,title:e.tag||"",body:e.t||""}));D.petalX=(D.petalX||0)+old.length;D.diary=[];const TT={grat:"Gratitude",love:"Self-love",thoughts:"Thoughts"};Object.keys(m.jr||{}).forEach(k=>Object.keys(m.jr[k]).forEach(d=>m.jn.push({id:uid(),d,title:TT[k]||"",body:Object.values(m.jr[k][d].f||{}).join("\n\n")})));delete m.jr;delete m.cal;m.mig=1;try{save()}catch(e){}}})();
+function myJournal(){const m=M(),e=UI.edit&&m.jn.find(x=>x.id===UI.edit),L=m.jn.slice().sort((a,b)=>(b.d+b.id).localeCompare(a.d+a.id));
+ return card("My journal","",`<div class="m2jf jn">${inp("d","Date",e?e.d:T0(),"date")}${inp("title","Title (optional)",e?e.title:"")}<label class="m2l"><textarea data-f="body" rows="7" placeholder="Write freely...">${esc(e?e.body:"")}</textarea></label><div class="m2chips"><span class="soft">Need a nudge?</span>${JP.map(p=>`<button class="m2chip" data-m2="prompt" data-v="${esc(p)}">${esc(p)}</button>`).join("")}</div>${btn("jnSave",e?"Save changes":"Save entry","","")} ${e?btn("jnCancel","Cancel"):""}</div>${L.length?`<details class="m2det"><summary>Past entries (${L.length})</summary>${L.map(x=>`<div class="m2h"><b>${esc(x.title||"Untitled")}</b> <small class="soft">${nice(x.d)}${x.upd?" (edited)":""}</small><p style="white-space:pre-wrap">${esc(x.body)}</p>${btn("jnEdit","Edit",`data-id="${x.id}"`)} ${btn("jnDel",UI.arm===x.id?"Tap again to delete":"Delete",`data-id="${x.id}"`)}</div>`).join("")}</details>`:""}`)}
+/* ---------- Growth, wrap, wins ---------- */
+function growth(){const m=M();return card("Reflections","Written reflections, not a checklist. Open any prompt that calls to you.",GROW.map((p,i)=>{const h=m.gr[i]||[];return `<details class="m2det"><summary>${esc(p)}${h.length?` <small class="soft">(${h.length})</small>`:""}</summary><div class="m2jf" data-i="${i}">${ta("t","Write freely","",3)}${btn("grSave","Save reflection",`data-i="${i}"`,"")}${h.slice(0,3).map(x=>`<div class="m2h"><b>${nice(x.d)}</b><p>${esc(x.t)}</p></div>`).join("")}</div></details>`}).join(""))}
+function wins(){const m=M(),t=T0(),ed=UI.winEdit!=null&&m.win[UI.winEdit],N=UI.winN||8,L=m.win.map((x,i)=>({x,i})).reverse();
+ return card("Little wins","Notice the small things you did. Up to three a day grow your garden.",`<div class="m2f">${inp("w","I...",ed?ed.t:"")}${btn("winAdd",ed?"Save changes":"Add win","","")}${ed?btn("winCancel","Cancel"):""}</div><small class="soft">Ideas: tried something unfamiliar - finished something I postponed - took care of myself - made something by hand. ${m.win.length} wins so far.</small>${L.slice(0,N).map(({x,i})=>`<div class="m2h"><b>${nice(x.d)}</b>${x.upd?` <small class="soft">(edited)</small>`:""} ${esc(x.t)} ${btn("winEdit","Edit",`data-i="${i}"`)} ${btn("winDel",UI.arm==="w"+i?"Tap again to delete":"Delete",`data-i="${i}"`)}</div>`).join("")}${L.length>N?btn("winMore","Show more"):""}`)}
+function littleMe(){const m=M(),ed=UI.ltEdit?UI.ltEdit.split("|"):null,ev=ed?(m.lt[ed[0]]||[])[+ed[1]]:undefined,isE=ev!=null;
+ return card("Little things about me","A scrapbook of what makes you, you.",`<div class="m2f"><select data-f="c">${LT.map(x=>`<option${isE&&ed[0]===x?" selected":""}>${x}</option>`).join("")}</select>${inp("v",isE?"Edit this":"Add something",isE?ev:"")}${btn("ltAdd",isE?"Save changes":"Add","","")}${isE?btn("ltCancel","Cancel"):""}</div>`+LT.map(c=>{const a=m.lt[c]||[];return a.length?`<div class="m2sc"><b>${c}</b><div>${a.map((v,i)=>`<span class="m2pin"><span data-m2="ltEdit" data-c="${esc(c)}" data-i="${i}" role="button" tabindex="0" title="Tap to edit" style="cursor:pointer">${esc(v)}</span> <u data-m2="ltDel" data-c="${esc(c)}" data-i="${i}" role="button" tabindex="0" aria-label="Delete">${UI.arm===c+"|"+i?"sure?":"x"}</u></span>`).join("")}</div></div>`:""}).join(""))}
+function futureMe(){const m=M(),f=m.fu.f,L=m.fu.letters,le=UI.ltrEdit!=null&&L[UI.ltrEdit];return card("Future me","Where you are going, and letters to open later.",FU.map(x=>ta("f_"+x[0],x[1],f[x[0]],2)).join("")+btn("fuSave","Save vision","","")+`<hr class="m2hr"><b>Letters to my future self</b><div class="m2f">${inp("lt","Title",le?le.t:"")}${inp("od","Open on",le?le.od:"","date")}</div>${ta("lb","Dear future me...",le?le.b:"",4)}${btn("ltrAdd",le?"Save changes":"Seal letter","","")}${le?btn("ltrCancel","Cancel"):""}`+L.slice().reverse().map((x,j)=>{const i=L.length-1-j,sealed=x.od&&x.od>T0()&&!x.peek;return `<div class="m2h"><b>${esc(x.t||"Letter")}</b> <small class="soft">written ${nice(x.d)}${x.od?`, opens ${nice(x.od)}`:""}${x.upd?" (edited)":""}</small>${sealed?`<p class="soft">Sealed. ${btn("ltrPeek","Peek anyway",`data-i="${i}"`)}</p>`:`<p style="white-space:pre-wrap">${esc(x.b)}</p>${btn("ltrEdit","Edit",`data-i="${i}"`)}`} ${btn("ltrDel",UI.arm==="l"+i?"Tap again to delete":"Delete",`data-i="${i}"`)}</div>`}).join(""))}
+const ARCH_TYPES=["Clay","Miniature sculpture","Poem","Creative writing","Handmade","Art experiment","Art Spark","Rare Art Spark","Creative challenge","Other"];
+function archive(){const m=M(),ed=UI.archEdit&&m.arch.find(x=>x.id===UI.archEdit),ty=ARCH_TYPES.includes(ed&&ed.type)||!ed?ARCH_TYPES:ARCH_TYPES.concat([ed.type]);
+ return card("Creative archive","Everything you have made, kept like a tiny gallery.",`<details class="m2det"${ed?" open":""}><summary>${ed?"Edit creation":"Add a creation"}</summary><div class="m2f">${inp("title","Project title",ed?ed.title:"")}<select data-f="type">${ty.map(x=>`<option${ed&&ed.type===x?" selected":""}>${esc(x)}</option>`).join("")}</select>${inp("date","Completed on",ed?ed.date:T0(),"date")}</div>${ta("desc","Description",ed?ed.desc:"",2)}<label class="m2l">Photo${ed&&ed.img?" (leave empty to keep the current one)":""}<input type="file" accept="image/*" data-m2file="photo"></label>${btn("archAdd",ed?"Save changes":"Add to archive","","")}${ed?btn("archCancel","Cancel"):""}</details><div class="m2gal">${m.arch.slice().reverse().map(x=>`<div class="m2g">${x.img?`<img src="${x.img}" alt="">`:`<div class="m2ph">${esc((x.type||"")[0]||"")}</div>`}<b>${esc(x.title)}</b><small class="soft">${x.rare?"Rare Art Spark - ":""}${esc(x.type||"")} - ${nice(x.date)}${x.pts?` - ${x.pts} petals`:""}</small>${x.desc?`<p>${esc(x.desc)}</p>`:""}<u data-m2="archEdit" data-id="${x.id}" role="button" tabindex="0">edit</u> <u data-m2="archDel" data-id="${x.id}" role="button" tabindex="0">${UI.arm==="a"+x.id?"tap again to remove":"remove"}</u></div>`).join("")||'<p class="soft">Your first creation will appear here.</p>'}</div>`)}
+/* ---------- My week: a personal weekly reflection ---------- */
+const wkRange=k=>nice(k)+" to "+nice(addD(k,6));
+const wkHas=e=>!!(e&&WRAP.some(x=>e[x[0]]));
+function wkContext(k){const m=M(),ds=[0,1,2,3,4,5,6].map(i=>addD(k,i)),cn={};ds.forEach(d=>{const v=m.mood[d]||(D.mood||{})[d];if(v)cn[v]=(cn[v]||0)+1});
+ const mo=Object.keys(cn).sort((a,b)=>cn[b]-cn[a]).map(x=>x+(cn[x]>1?" x"+cn[x]:"")),wn=(m.win||[]).filter(x=>ds.includes(x.d)).length,jn=(m.jn||[]).filter(x=>ds.includes(x.d)).length,
+ rit=ds.reduce((a,d)=>a+((D.meLogs[d]||[]).length),0);
+ return `<p class="soft m2ctx">Moods you noted: ${mo.length?esc(mo.join(", ")):"none"}. Wins: ${wn}. Journal entries: ${jn}. Rituals done: ${rit}.</p>`}
+function myWeek(){const m=M(),t=T0(),cur=wkKey(t),k=UI.wkSel&&UI.wkSel<=cur?UI.wkSel:cur,e=m.wk[k],has=wkHas(e),editing=!has||UI.wkEdit===k,
+ past=Object.keys(m.wk).filter(x=>x!==k&&wkHas(m.wk[x])).sort().reverse(),
+ nav=`<div class="m2f m2wn">${btn("wkNav","Previous week",'data-v="-1"')}<b class="m2wl">${k===cur?"This week":"Week of "+nice(k)}</b>${k<cur?btn("wkNav","Next week",'data-v="1"'):""}</div><small class="soft">${wkRange(k)}</small>`;
+ let body;
+ if(editing){body=`<div class="m2jf" data-k="${k}">${WRAP.map(x=>ta(x[0],x[1],e&&e[x[0]],3)).join("")}${btn("wkSave",has?"Save changes":"Save this week","data-k=\""+k+"\"","")}${has?" "+btn("wkCancel","Cancel"):""}</div><p class="soft">Nothing is required. Fill in only what feels true.</p>`}
+ else body=`<div class="m2wr">${WRAP.filter(x=>e[x[0]]).map(x=>`<div class="m2wq"><small class="soft">${esc(x[1])}</small><p style="white-space:pre-wrap">${esc(e[x[0]])}</p></div>`).join("")}</div>${btn("wkEdit","Edit this week","data-k=\""+k+"\"","")} ${btn("wkDel",UI.arm==="wk"+k?"Tap again to delete this week":"Delete this week","data-k=\""+k+"\"")}`;
+ const ds=[...Array(28)].map((_,i)=>{const d=addD(t,-(27-i)),sc=((D.meLogs[d]||[]).length>0?1:0)+((D.water[d]||0)>=6?1:0)+((m.mood[d]||(D.mood||{})[d])?1:0);return '<i class="hm h'+sc+'" title="'+d+'"></i>'}).join("");
+ return card("My week","",nav+wkContext(k)+body+(past.length?`<details class="m2det"><summary>Previous weeks (${past.length})</summary>${past.slice(0,26).map(x=>`<div class="m2h"><b>${wkRange(x)}</b><p class="soft">${esc((m.wk[x].happy||m.wk[x].proud||m.wk[x].rem||m.wk[x].did||"").slice(0,140))}</p>${btn("wkGo","Open",'data-k="'+x+'"')}</div>`).join("")}</details>`:"")+`<details class="m2det"><summary>Last 28 days at a glance</summary><div class="hmw">${ds}</div><p class="soft">Brighter squares mean more of you showed up for yourself. Quiet days count too.</p></details>`)}
+function wkRecent(){const m=M(),L=Object.keys(m.wk).filter(x=>wkHas(m.wk[x])).sort().reverse().slice(0,4);
+ return L.length?L.map(x=>`<div class="m2h"><b>${wkRange(x)}</b><p>${esc((m.wk[x].happy||m.wk[x].proud||m.wk[x].rem||m.wk[x].did||"").slice(0,200))}</p>${btn("wkGo","Revisit",'data-k="'+x+'"')}</div>`).join(""):'<p class="soft">Your saved weeks will appear here.</p>'}
+function wkMonth(ym){const m=M(),L=Object.keys(m.wk).filter(x=>(x.startsWith(ym)||addD(x,6).startsWith(ym))&&wkHas(m.wk[x])).sort();
+ return L.length?`<details class="m2det"><summary>Highlights from your weeks (${L.length})</summary>${L.map(x=>{const e=m.wk[x];return `<div class="m2h"><b>${wkRange(x)}</b>${["happy","proud","rem","learn"].filter(f=>e[f]).map(f=>`<p><i>${esc(WRAP.find(w=>w[0]===f)[1])}</i><br>${esc(e[f])}</p>`).join("")}${btn("wkGo","Open this week",'data-k="'+x+'"')}</div>`}).join("")}</details>`:""}
+/* ---------- My reflections: weekly, monthly and prompt entries, kept distinct ---------- */
+const MQ=[["p","What am I proud of this month?"],["l","What did I learn or enjoy?"],["n","Anything I would like to be gentler about next month?"]];
+function rfHist(m){const o=[];
+ Object.keys(m.wk).forEach(k=>{const e=WRAP.filter(x=>m.wk[k]&&m.wk[k][x[0]]);if(e.length)o.push({d:k,ty:"Weekly",c:"w",ti:"Week of "+nice(k),b:e.map(x=>`<p><i>${esc(x[1])}</i><br>${esc(m.wk[k][x[0]])}</p>`).join("")})});
+ const mj=(D.meX&&D.meX.mj)||{};Object.keys(mj).forEach(k=>{const J=mj[k]||{},e=MQ.filter(x=>J[x[0]]);if(e.length)o.push({d:k+"-31",ty:"Monthly",c:"m",ti:new Date(k+"-01T12:00").toLocaleDateString("en-US",{month:"long",year:"numeric"}),b:e.map(x=>`<p><i>${esc(x[1])}</i><br>${esc(J[x[0]])}</p>`).join("")})});
+ Object.keys(m.gr).forEach(i=>(m.gr[i]||[]).forEach(x=>o.push({d:x.d,ty:"Prompt",c:"p",ti:GROW[i]||"Reflection",b:`<p>${esc(x.t)}</p>`})));
+ return o.sort((a,b)=>b.d.localeCompare(a.d))}
+function reflections(){const m=M(),tb=UI.rf||"w",t=T0(),k=wkKey(t),cur=m.wk[k]||{},ym=t.slice(0,7),pm=(()=>{const d=new Date(ym+"-01T12:00");d.setMonth(d.getMonth()-1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")})();
+ const tabs=[["w","Weekly"],["m","Monthly"],["p","Prompts"],["h","Looking back"]].map(x=>btn("rfTab",x[1],`data-v="${x[0]}"`,tb===x[0]?"":"ghost")).join(" ");let body="";
+ if(tb==="w")body=`<p class="soft">Weekly reflections are written in My week, so nothing is saved twice. Recent weeks are shown here to revisit.</p>${wkRecent()}${btn("wkGo","Open My week","","")}`;
+ else if(tb==="m")body=`<p class="soft">A soft look back at the month. The numbers are filled in for you, and the writing is optional. It saves as you type.</p>${mxMonth(ym)}${wkMonth(ym)}<details class="m2det"><summary>Last month</summary>${mxMonth(pm)}${wkMonth(pm)}</details>`;
+ else if(tb==="p")body=`<p class="soft">Written reflections, not a checklist. Open any prompt that calls to you.</p>`+GROW.map((p,i)=>{const h=m.gr[i]||[];return `<details class="m2det"><summary>${esc(p)}${h.length?` <small class="soft">(${h.length})</small>`:""}</summary><div class="m2jf" data-i="${i}">${ta("t","Write freely","",3)}${btn("grSave","Save reflection",`data-i="${i}"`,"")}${h.slice(0,3).map(x=>`<div class="m2h"><b>${nice(x.d)}</b><p>${esc(x.t)}</p></div>`).join("")}</div></details>`}).join("");
+ else{const L=rfHist(m),n=UI.rfN||12;body=L.length?`<p class="soft">Everything you have written, newest first. Each entry keeps its own type.</p>`+L.slice(0,n).map(x=>`<div class="m2h"><span class="m2ty ty${x.c}">${x.ty}</span> <b>${esc(x.ti)}</b>${x.b}</div>`).join("")+(L.length>n?btn("rfMore","Show more","",""):""):`<p class="soft">Nothing written yet. Your weekly, monthly and prompt reflections will gather here.</p>`}
+ return card("My reflections","Weekly, monthly and prompt writing in one place, each kept as its own kind of entry.",`<div class="m2f m2rt">${tabs}</div>${body}`)}
+{const c3=document.createElement("style");c3.textContent=`.m2rt{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.m2ty{display:inline-block;font-size:.68rem;letter-spacing:.04em;text-transform:uppercase;border-radius:99px;padding:1px 9px;border:1px solid color-mix(in srgb,currentColor 25%,transparent)}.m2ty.tyw{background:color-mix(in srgb,#ff85ab 22%,transparent)}.m2ty.tym{background:color-mix(in srgb,#f3c9a8 28%,transparent)}.m2ty.typ{background:color-mix(in srgb,#8fe3b0 22%,transparent)}`;document.head.appendChild(c3)}
+/* ---------- Idea jar ---------- */
+const jarAll=()=>{const m=M(),j=m.jar;return IDEAS.map((x,i)=>({id:"b"+i,k:x[0],t:x[1]})).concat((j.custom||[]).map(x=>({id:x.id,k:"Mine",t:x.t}))).concat((D.jar||[]).filter(x=>x&&x.t).map((x,i)=>({id:"d"+(x.id||i),k:x.k||"Mine",t:x.t})))};
+function jarDay(){const j=M().jar,t=T0();if(!j.dr||j.dr.d!==t||!Array.isArray(j.dr.ids))j.dr={d:t,ids:[]};return j.dr}
+function ideaJar2(){const m=M(),j=m.jar,all=jarAll(),dr=jarDay(),left=3-dr.ids.length,open=all.filter(x=>!j.done.includes(x.id)).length,fav=all.filter(x=>j.fav.includes(x.id)),cats=[...new Set(all.map(x=>x.k))].sort(),
+ drawn=dr.ids.map(id=>all.find(x=>x.id===id)).filter(Boolean),
+ box=x=>`<div class="m2idea"><span class="m2tag">${esc(x.k)}</span><p>${esc(x.t)}</p>${btn("jarFav",j.fav.includes(x.id)?"Saved":"Save to favorites",`data-id="${x.id}"`)} ${btn("jarDone",j.done.includes(x.id)?"Done":"Mark done",`data-id="${x.id}"`)}</div>`;
+ return card("Idea jar","Three pulls a day, one idea each. "+all.length+" ideas, "+open+" still to try.",drawn.map(box).join("")+(left>0?`<div class="m2f"><label class="m2l">Draw from<select data-f="cat"><option value="">Anything</option>${cats.map(c=>`<option>${esc(c)}</option>`).join("")}</select></label>${btn("idPull","Pull an idea ("+left+" left today)","","")}</div>`:`<p class="soft">That was your three pulls for today. Come back tomorrow, or save the ones you liked.</p>`)+`<div class="m2f">${inp("t","Add your own idea","")}${btn("jarAdd","Add","","")}</div>${fav.length?`<details class="m2det"><summary>Favorites (${fav.length})</summary>${fav.map(x=>`<div class="m2h">${esc(x.t)}${j.done.includes(x.id)?" - done":""}</div>`).join("")}</details>`:""}`)}
+/* ---------- Calendar and monthly ---------- */
+function mcol(d){const m=M();return MCOL[m.mood[d]]||(D.mood&&D.mood[d]&&typeof MOODC!=="undefined"?MOODC[D.mood[d]]:"")}
+function ledger(){const m=M(),l=Object.values(m.led).slice(-8).reverse();return card("Petal ledger","",l.length?l.map(x=>`<div class="m2h"><b>+${x.p}</b> ${esc(x.why)} <small class="soft">${nice(x.d)}</small></div>`).join(""):'<p class="soft">Complete an Art Spark, check in, journal, or log a win to grow a petal. Opening things never counts.</p>')}
+/* ---------- wiring ---------- */
+const _sc=sparkCard;sparkCard=function(k){return k==="me"?artSpark():_sc.apply(this,arguments)};
+const _mt=meToday;meToday=function(){const h=_mt.apply(this,arguments);return checkin()+h.split('<div class="card">').filter((p,i)=>i===0||!/Water\s*(&amp;|&)\s*mood/.test(p)).join('<div class="card">')};
+meWeek=function(){return ""};
+meWrapped=myWeek;
+ideaJar=ideaJar2;
+const _tm=T.me;T.me=function(){return _tm.apply(this,arguments)+myJournal()+wins()+reflections()+littleMe()+futureMe()+archive()+ledger()};
+try{const _lq=LQ;LQ=function(){const x=_lq.apply(this,arguments),q=QS[H(T0()+"q")%QS.length];return (x&&typeof x==="object"&&H(T0())%2===0)?Object.assign({},x,{g:q[0],q:q[1]}):x}}catch(e){}
+const PMAP={ };
+/* ---------- Glow score + Bloom stats ---------- */
+function glowParts(){const t=T0(),m=M(),due=D.meTasks.filter(x=>isMeDueOn(x,t)),dn=due.filter(x=>isMeDoneOn(x,t)).length,wt=D.water[t]||0,
+ rit=due.length?dn/due.length:1,wat=Math.min(1,wt/8),mood=(m.mood[t]||(D.mood&&D.mood[t]))?1:0,a=(m.as&&m.as[t])||{r:[]},
+ art=(a.r.some(x=>x.s==="done")||Object.keys(m.sp||{}).some(k=>k.indexOf(t+"|")===0))?1:0,
+ care=(m.win.some(x=>x.d===t)||m.jn.some(x=>x.d===t))?1:0,
+ p=Math.min(1,rit*.4+wat*.2+mood*.15+art*.15+care*.1),pet=Object.values(m.led).filter(x=>x.d===t).reduce((s,x)=>s+(+x.p||0),0);
+ return{p,dn,n:due.length,wt,mood,art,care,pet}}
+meHero=function(){const g=glowParts(),st=streak(d=>(D.meLogs[d]||[]).length>0),nx=D.just.filter(j=>!j.x).sort((a,b)=>(a.d||"9").localeCompare(b.d||"9"))[0];
+ return heroH("me","💗","Glow score",g.p,"var(--pink)",g.p>=1?"You took care of you today. Proud of you!":g.p>=.5?"You are glowing. Keep going 🌸":"A soft start counts too 💗",
+  ["✅ "+g.dn+"/"+g.n+" self-care","💧 "+g.wt+"/8 water",(g.mood?"🙂 checked in":"🙂 check-in open"),(g.art?"🎨 art spark done":"🎨 art spark open"),(g.care?"📝 wrote or noticed a win":"📝 a win or journal line open"),"🌸 +"+g.pet+" petals today","🔥 "+st+"-day streak"].concat(nx?["🎨 Next: "+esc(nx.n)]:[]))};
+{const _mg=meGlow;meGlow=function(){const o=_mg.apply(this,arguments),i=o.indexOf("Glow studio");if(i<0)return o;const g=glowParts(),C=2*Math.PI*84;
+ const h=o.slice(i).replace(/stroke-dashoffset="[^"]*"/,'stroke-dashoffset="'+C*(1-g.p)+'"').replace(/<b>\d+%<\/b>/,"<b>"+Math.round(g.p*100)+"%</b>");return o.slice(0,i)+h}}
+function bloomStats(){const P=PETS(),n=P.L+P.M+P.W+P.J+P.T+P.G+P.X,done=Math.floor(n/21),c=n?(n%21===0?21:n%21):0,m=M(),t=T0(),
+ td=(D.meLogs[t]||[]).length+(D.mood[t]?1:0)+((D.water[t]||0)>=8?1:0)+Object.values(m.led).filter(x=>x.d===t).reduce((s,x)=>s+(+x.p||0),0);
+ return `<div class="m2bs"><span><b>${done}</b><small>full bloom${done===1?"":"s"}</small></span><span><b>${n}</b><small>petals grown</small></span><span><b>${c>=21?"Full":21-c}</b><small>${c>=21?"bloom today":"to next full bloom"}</small></span></div><p class="soft m2rh" style="text-align:center;margin:-6px 0 14px">+${td} petal${td===1?"":"s"} today · rituals ${P.L}, moods ${P.M}, water ${P.W}, journal and bonus ${P.G+P.X+P.T+P.J}</p>`}
+{const _bg=bloomGarden;bloomGarden=function(){const o=_bg.apply(this,arguments);try{return o+bloomStats()}catch(e){return o}}}
+document.addEventListener("click",e=>{const el=e.target.closest("[data-m2]");if(!el)return;const a=el.dataset.m2,m=M(),t=T0(),root=el.closest(".m2jf,.m2f,.m2")||document,v=()=>vals(el.closest(".m2")||document);let ch=1;
+ if(a==="mood"){m.mood[t]=el.dataset.v;const ks=Object.keys(typeof MOODC!=="undefined"?MOODC:{});if(ks.length)D.mood[t]=ks[LEG[el.dataset.v]]||ks[0];award("ci:"+t,1,"Daily check-in")}
+ else if(a==="noteSave"){const nv=((el.closest(".m2").querySelector("[data-f=note]")||{}).value||"").trim(),old=m.note[t]||"";
+  if(!nv){toast("Write a note first, then save.",1);ch=0}
+  else if(old.split("\n\n").includes(nv)){toast("That note is already saved for today.",1);ch=0}
+  else{m.note[t]=old?old+"\n\n"+nv:nv;if(!persist()){if(old)m.note[t]=old;else delete m.note[t];toast("Could not save. Your note is still in the box.",1);ch=0}
+   else{if(nv.length>2)award("ci:"+t,1,"Daily check-in");toast("Note saved")}}}
+ else if(a==="spDone"){const k=t+"|"+el.dataset.id;if(!m.sp[k]){m.sp[k]=1;const p=+el.dataset.p;award("sp:"+k,p,el.dataset.k);if(el.dataset.id[0]==="c"){const id=uid();m.arch.push({id,title:el.dataset.tt,type:"Creative challenge",date:t,desc:"",img:"",pts:p});}}}
+ else if(a==="rareOpen"){UI.open=true;UI.photo=""}
+ else if(a==="rareClose"){UI.open=false}
+ else if(a==="rareDone"){const f=v();if(m.rare&&!m.rare.done){const r=R[m.rare.i];m.rare.done=true;const p=award("rare:"+m.rare.i+":"+m.rare.start,6,"Rare Art Spark: "+r[0]);if(!m.arch.some(z=>z.id==="rare"+m.rare.i+":"+m.rare.start))m.arch.push({id:"rare"+m.rare.i+":"+m.rare.start,title:f.title||r[0],type:r[2],date:t,desc:f.desc||"",img:UI.photo,pts:p,rare:1});m.rareH.push({i:m.rare.i,start:m.rare.start,exp:m.rare.exp,st:"done"});m.rare=null;UI.open=false;UI.photo=""}}
+ else if(a==="prompt"){const t2=el.closest(".m2").querySelector("[data-f=body]");t2.value+=(t2.value&&!t2.value.endsWith("\n")?"\n":"")+el.dataset.v+"\n";t2.focus();ch=0}
+ else if(a==="jnSave"){const f=v(),dv=/^\d{4}-\d\d-\d\d$/.test(f.d||"")?f.d:t;
+  if(!f.body){toast("Write something first, then save.",1);ch=0}
+  else if(UI.edit){const x=m.jn.find(z=>z.id===UI.edit);if(x&&(x.title!==f.title||x.body!==f.body||x.d!==dv)){x.title=f.title;x.body=f.body;x.d=dv;x.upd=t;toast("Changes saved")}else toast("No changes to save.");UI.edit=null}
+  else if(m.jn.some(z=>z.d===dv&&z.title===f.title&&z.body===f.body)){toast("This entry is already saved.",1);ch=0}
+  else{const id=uid();m.jn.push({id,d:dv,title:f.title,body:f.body});award("jn:"+id,f.body.length>=150?2:1,"Journal entry");toast("Entry saved")}}
+ else if(a==="jnEdit"){UI.edit=el.dataset.id;setTimeout(()=>{const j=document.querySelector(".jn");if(j)j.scrollIntoView({block:"center"})},60)}
+ else if(a==="jnCancel"){UI.edit=null}
+ else if(a==="jnDel"){const i=el.dataset.id;if(UI.arm===i){m.jn=m.jn.filter(x=>x.id!==i);if(UI.edit===i)UI.edit=null;UI.arm=null;toast("Entry deleted")}else UI.arm=i}
+ else if(a==="grSave"){const i=el.dataset.i,f=vals(el.closest(".m2jf"));if(f.t){(m.gr[i]=m.gr[i]||[]).unshift({d:t,t:f.t});award("g:"+i+":"+wkKey(t),2,"Growth reflection")}else ch=0}
+ else if(a==="wkSave"){const k=el.dataset.k,f=vals(el.closest(".m2jf")),clean=Object.fromEntries(WRAP.filter(w=>f[w[0]]).map(w=>[w[0],f[w[0]]])),e=m.wk[k],had=wkHas(e);
+  if(!Object.keys(clean).length){toast(had?"This week would be empty. Use Delete this week if you want to remove it.":"Write something first, then save.",1);ch=0}
+  else if(had&&WRAP.every(w=>(e[w[0]]||"")===(clean[w[0]]||""))){toast("No changes to save.");UI.wkEdit=null}
+  else{m.wk[k]=clean;UI.wkEdit=null;UI.wkSel=k;award("wk:"+k,3,"Week reflection");toast(had?"Changes saved":"Week saved")}}
+ else if(a==="wkEdit"){UI.wkEdit=el.dataset.k;UI.arm=null}
+ else if(a==="wkCancel"){UI.wkEdit=null}
+ else if(a==="wkNav"){const cur=wkKey(t),k=UI.wkSel&&UI.wkSel<=cur?UI.wkSel:cur,n=addD(k,7*(+el.dataset.v));UI.wkSel=n>cur?cur:n;UI.wkEdit=null;UI.arm=null}
+ else if(a==="wkGo"){UI.wkSel=el.dataset.k||wkKey(t);UI.wkEdit=null;UI.arm=null;setTimeout(()=>{const c=document.querySelector('[data-m2t="My week"]');if(c){if(c.classList.contains("shut")){const h=c.querySelector("h2");if(h)h.click()}c.scrollIntoView({block:"start"})}},120)}
+ else if(a==="wkDel"){const k="wk"+el.dataset.k;if(UI.arm===k){delete m.wk[el.dataset.k];UI.arm=null;UI.wkEdit=null;toast("Week deleted")}else UI.arm=k}
+ else if(a==="winAdd"){const f=v();
+  if(!f.w){toast("Write your win first.",1);ch=0}
+  else if(UI.winEdit!=null&&m.win[UI.winEdit]){const x=m.win[UI.winEdit];if(x.t!==f.w){x.t=f.w;x.upd=t;toast("Win updated")}else toast("No changes to save.");UI.winEdit=null}
+  else if(m.win.some(x=>x.d===t&&x.t===f.w)){toast("You already added this win today.",1);ch=0}
+  else{m.win.push({d:t,t:f.w});const n=m.win.filter(x=>x.d===t).length,p=n<=3?award("w:"+t+":"+n,1,"Little win"):0;toast("Win saved"+(p?" +"+p+" petal":""))}}
+ else if(a==="winEdit"){UI.winEdit=+el.dataset.i;UI.arm=null}
+ else if(a==="winCancel"){UI.winEdit=null}
+ else if(a==="winMore"){UI.winN=(UI.winN||8)+12}
+ else if(a==="winDel"){const k="w"+el.dataset.i;if(UI.arm===k){m.win.splice(+el.dataset.i,1);UI.arm=null;UI.winEdit=null;toast("Win deleted")}else UI.arm=k}
+ else if(a==="ltAdd"){const f=v(),ed=UI.ltEdit?UI.ltEdit.split("|"):null;
+  if(!f.v){toast("Type something first.",1);ch=0}
+  else if(ed&&(m.lt[ed[0]]||[])[+ed[1]]!=null){const old=m.lt[ed[0]][+ed[1]];
+   if(f.c===ed[0]){if((m.lt[f.c]||[]).some((z,i)=>z===f.v&&i!==+ed[1])){toast("That is already in this list.",1);ch=0}else{m.lt[ed[0]][+ed[1]]=f.v;UI.ltEdit=null;toast(f.v===old?"No changes to save.":"Updated ✓")}}
+   else if((m.lt[f.c]||[]).includes(f.v)){toast("That is already in this list.",1);ch=0}
+   else{m.lt[ed[0]].splice(+ed[1],1);(m.lt[f.c]=m.lt[f.c]||[]).push(f.v);UI.ltEdit=null;toast("Moved and updated")}}
+  else if((m.lt[f.c]||[]).includes(f.v)){toast("That is already in this list.",1);ch=0}
+  else{(m.lt[f.c]=m.lt[f.c]||[]).push(f.v);toast("Added")}}
+ else if(a==="ltEdit"){UI.ltEdit=el.dataset.c+"|"+el.dataset.i;UI.arm=null;setTimeout(()=>{const c=document.querySelector('[data-m2t="Little things about me"]');if(c)c.scrollIntoView({block:"center"})},60)}
+ else if(a==="ltCancel"){UI.ltEdit=null}
+ else if(a==="ltDel"){const k=el.dataset.c+"|"+el.dataset.i;if(UI.arm===k){(m.lt[el.dataset.c]||[]).splice(+el.dataset.i,1);UI.arm=null;if(UI.ltEdit)UI.ltEdit=null;toast("Removed")}else UI.arm=k}
+ else if(a==="fuSave"){FU.forEach(x=>{const e=document.querySelector("[data-f=f_"+x[0]+"]");if(e)m.fu.f[x[0]]=e.value.trim()});toast("Vision saved")}
+ else if(a==="ltrAdd"){const f=v(),L=m.fu.letters;
+  if(!f.lb){toast("Write your letter first.",1);ch=0}
+  else if(UI.ltrEdit!=null&&L[UI.ltrEdit]){const x=L[UI.ltrEdit];x.t=f.lt;x.b=f.lb;x.od=f.od;x.upd=t;UI.ltrEdit=null;toast("Letter updated")}
+  else if(L.some(x=>x.t===f.lt&&x.b===f.lb&&x.od===f.od)){toast("This letter is already sealed.",1);ch=0}
+  else{L.push({id:uid(),t:f.lt,b:f.lb,od:f.od,d:t});award("ltr:"+L[L.length-1].id,2,"Letter to future me");toast("Letter sealed")}}
+ else if(a==="ltrEdit"){UI.ltrEdit=+el.dataset.i;UI.arm=null;setTimeout(()=>{const c=document.querySelector('[data-m2t="Future me"] [data-f=lb]');if(c)c.scrollIntoView({block:"center"})},60)}
+ else if(a==="ltrCancel"){UI.ltrEdit=null}
+ else if(a==="ltrDel"){const k="l"+el.dataset.i;if(UI.arm===k){m.fu.letters.splice(+el.dataset.i,1);UI.arm=null;UI.ltrEdit=null;toast("Letter deleted")}else UI.arm=k}
+ else if(a==="ltrPeek"){m.fu.letters[+el.dataset.i].peek=1}
+ else if(a==="archAdd"){const f=v();
+  if(!f.title){toast("Give it a title first.",1);ch=0}
+  else if(UI.archEdit&&m.arch.find(x=>x.id===UI.archEdit)){const x=m.arch.find(z=>z.id===UI.archEdit);x.title=f.title;x.type=f.type;x.date=f.date||x.date;x.desc=f.desc;if(UI.photo)x.img=UI.photo;x.upd=t;UI.archEdit=null;UI.photo="";toast("Changes saved")}
+  else if(m.arch.some(x=>x.title===f.title&&x.type===f.type&&x.date===(f.date||t))){toast("This is already in your archive.",1);ch=0}
+  else{const id=uid();m.arch.push({id,title:f.title,type:f.type,date:f.date||t,desc:f.desc,img:UI.photo,pts:award("ar:"+id,2,"Creative archive: "+f.title)});UI.photo="";toast("Added to your archive")}}
+ else if(a==="archEdit"){UI.archEdit=el.dataset.id;UI.arm=null;UI.photo="";setTimeout(()=>{const d=document.querySelector('[data-m2t="Creative archive"] details');if(d)d.scrollIntoView({block:"center"})},60)}
+ else if(a==="archCancel"){UI.archEdit=null;UI.photo=""}
+ else if(a==="archDel"){const k="a"+el.dataset.id;if(UI.arm===k){m.arch=m.arch.filter(x=>x.id!==el.dataset.id);UI.arm=null;if(UI.archEdit===el.dataset.id)UI.archEdit=null;toast("Removed from archive")}else UI.arm=k}
+ else if(a==="jarPick"){const all=document.querySelectorAll("x").length;const pool=IDEAS.map((x,i)=>"b"+i).concat((m.jar.custom||[]).map(x=>x.id)),rec=m.jar.recent,ok=pool.filter(i=>!rec.includes(i)&&!m.jar.done.includes(i)),use=ok.length?ok:pool.filter(i=>!rec.includes(i)),pk=(use.length?use:pool)[Math.floor(Math.random()*(use.length?use:pool).length)];m.jar.cur=pk;rec.push(pk);while(rec.length>Math.min(25,Math.floor(pool.length/2)))rec.shift()}
+ else if(a==="jarFav"){const i=el.dataset.id,f=m.jar.fav;f.includes(i)?f.splice(f.indexOf(i),1):f.push(i)}
+ else if(a==="jarDone"){const i=el.dataset.id,f=m.jar.done;if(!f.includes(i)){f.push(i);award("idea:"+i,1,"Tried an idea from the jar")}}
+ else if(a==="jarAdd"){const f=v();if(f.t)m.jar.custom.push({id:"u"+uid(),t:f.t});else ch=0}
+ else if(a==="asRoll"){if(!asRoll(t))ch=0}
+ else if(a==="asPick"){const x=asDay(t).r[+el.dataset.n];if(x&&x.s==="open")x.s="picked";else ch=0}
+ else if(a==="asSkip"){const x=asDay(t).r[+el.dataset.n];if(x&&(x.s==="open"||x.s==="picked"))x.s="skipped";else ch=0}
+ else if(a==="asDone"){const x=asDay(t).r[+el.dataset.n];if(x&&x.s==="picked"){x.s="done";award("as:"+t+":"+x.n,x.p,x.k);if(x.id[0]==="c"){const aid="as"+t+x.n;if(!m.arch.some(z=>z.id===aid))m.arch.push({id:aid,title:x.t,type:"Creative challenge",date:t,desc:"",img:"",pts:x.p})}}else ch=0}
+ else if(a==="rfTab"){UI.rf=el.dataset.v;UI.rfN=12}
+ else if(a==="rfMore"){UI.rfN=(UI.rfN||12)+12}
+ else if(a==="idPull"){const dr=jarDay(),all=jarAll(),f=v();if(dr.ids.length>=3)ch=0;else{const pool=all.filter(x=>!f.cat||x.k===f.cat).map(x=>x.id),rec=m.jar.recent;let ok=pool.filter(i=>!dr.ids.includes(i)&&!rec.includes(i)&&!m.jar.done.includes(i));if(!ok.length)ok=pool.filter(i=>!dr.ids.includes(i));if(!ok.length)ch=0;else{const pk=ok[Math.floor(Math.random()*ok.length)];dr.ids.push(pk);m.jar.cur=pk;rec.push(pk);while(rec.length>Math.min(40,Math.floor(all.length/2)))rec.shift()}}}
+ else ch=0;
+ if(ch){e.stopPropagation();save();render()}
+},true);
+document.addEventListener("change",e=>{const f=e.target.dataset.m2file;if(!f)return;const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas"),s=Math.min(1,360/Math.max(im.width,im.height));c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);UI.photo=c.toDataURL("image/jpeg",.6);const p=document.getElementById("m2ph");if(p)p.textContent="Photo attached"};im.src=r.result};r.readAsDataURL(file)});
+document.addEventListener("click",e=>{const h=e.target.closest(".m2k > .m2hd, .m2k > .m2hd *");if(!h||e.target.closest("button,input,select,a"))return;const c=e.target.closest(".m2k"),k=c.dataset.k,m=M();c.classList.toggle("shut");m.col[k]=c.classList.contains("shut")?0:1;save()});
+const _rd=render;render=function(){const keep=[...document.querySelectorAll("#m details[open] > summary")].map(s=>s.textContent);_rd.apply(this,arguments);try{enh(keep)}catch(err){console.error(err)}};
+function enh(keep){if(tab!=="me")return;const m=M();let n=0;document.querySelectorAll("#m > .card").forEach(c=>{const h=c.querySelector("h2");if(!h)return;let hd=h;while(hd.parentElement!==c)hd=hd.parentElement;const k=(c.dataset.m2t||h.textContent).trim().slice(0,60);hd.classList.add("m2hd");h.textContent=h.textContent.replace(/^[\s\p{Extended_Pictographic}\uFE0F\u200d?]+/u,"");c.classList.add("m2k");c.dataset.k=k;const open=k in m.col?m.col[k]:(n<6);n++;if(!open)c.classList.add("shut")});
+ document.querySelectorAll("#m details > summary").forEach(s=>{if(keep.includes(s.textContent))s.parentElement.open=true})}
+{const c2=document.createElement("style");c2.textContent=`.m2asn{display:flex;align-items:center;gap:6px;margin:2px 0 10px}.m2asn i{width:26px;height:6px;border-radius:9px;background:color-mix(in srgb,currentColor 14%,transparent)}.m2asn i.on{background:var(--pink,#ff85ab)}.m2asn i.sk{background:color-mix(in srgb,currentColor 38%,transparent)}.m2asn small{margin-left:auto;opacity:.75}.m2sp.skp{opacity:.55}.m2sp.skp p{text-decoration:line-through;margin:2px 0}.m2rh{font-size:.8rem;margin:8px 0 0}.m2rd{display:flex;gap:4px;margin:8px 0}.m2rd i{flex:1;height:5px;border-radius:9px;background:color-mix(in srgb,currentColor 14%,transparent)}.m2rd i.l{background:var(--pink,#ff85ab)}.m2bs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:-4px 0 12px}.m2bs span{border:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:14px;padding:8px 4px}.m2bs b{display:block;font-size:1.15rem;font-weight:500}.m2bs small{opacity:.75;font-size:.72rem}`;document.head.appendChild(c2)}
+{const c4=document.createElement("style");c4.textContent=`.m2wn{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.m2wl{font-weight:500;letter-spacing:.02em}.m2ctx{font-size:.82rem;margin:6px 0 12px}.m2wq{padding:10px 0;border-top:1px solid color-mix(in srgb,currentColor 10%,transparent)}.m2wq p{margin:4px 0 0;line-height:1.55}.m2wr{margin:8px 0 12px}.m2jf textarea{min-height:72px;resize:vertical}.m2 button{min-height:38px}.m2h{padding:10px 0}@media(max-width:560px){.m2wn{flex-direction:column;align-items:stretch}.m2wn button{width:100%}.m2 .m2f{flex-direction:column;align-items:stretch}.m2gal{grid-template-columns:repeat(2,1fr)}}`;document.head.appendChild(c4)}
+const css=document.createElement("style");css.textContent=`.m2 textarea,.m2 input,.m2 select{width:100%;box-sizing:border-box;font:inherit;background:transparent;color:inherit;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:12px;padding:8px 10px}.m2l{display:block;margin:8px 0;font-size:.82rem;opacity:.9}.m2l textarea,.m2l input{margin-top:4px;resize:vertical}.m2d{margin:0}.m2sp,.m2idea{border:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:16px;padding:12px 14px;margin:8px 0}.m2sp.rare{border-color:#f3c9a8;background:linear-gradient(135deg,rgba(243,201,168,.14),transparent)}.m2tag{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:#f3c9a8}.m2ok{color:#8fe3b0}.m2chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.m2chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;background:transparent;color:inherit;border:1px solid color-mix(in srgb,currentColor 20%,transparent);cursor:pointer;font-size:.85rem}.m2chip i{width:8px;height:8px;border-radius:50%;background:var(--c)}.m2chip.on{background:color-mix(in srgb,var(--c) 22%,transparent);border-color:var(--c)}.m2wat{display:flex;align-items:center;gap:6px;margin:10px 0}.m2wat u{width:12px;height:16px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;border:1px solid #7fb5ff;display:inline-block}.m2wat u.f{background:#7fb5ff}.m2f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end;margin:8px 0}.m2det{margin:6px 0;border-top:1px solid color-mix(in srgb,currentColor 10%,transparent);padding-top:6px}.m2det summary{cursor:pointer;padding:6px 0}.m2h{padding:6px 0;border-top:1px dashed color-mix(in srgb,currentColor 12%,transparent);font-size:.88rem}.m2h p{margin:4px 0}.m2pin{display:inline-block;margin:3px;padding:3px 10px;border-radius:999px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);font-size:.85rem}.m2pin u,.m2g u{cursor:pointer;opacity:.6;text-decoration:none;font-size:.75rem}.m2sc{margin:8px 0}.m2gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}.m2g{border:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:14px;padding:8px;font-size:.85rem}.m2g img,.m2ph{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:grid;place-items:center;background:rgba(243,201,168,.15)}.m2hr{border:0;border-top:1px solid color-mix(in srgb,currentColor 12%,transparent);margin:14px 0}.m2nav{display:flex;justify-content:space-between;align-items:center}.m2cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:8px 0;text-align:center}.m2cal em{font-style:normal;opacity:.5;font-size:.75rem}.m2d{aspect-ratio:1;border-radius:10px;border:0;background:transparent;color:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:2px}.m2d.td{outline:1px solid #f3c9a8}.m2d.on{background:color-mix(in srgb,#f3c9a8 22%,transparent)}.m2d em{display:flex;gap:3px;height:6px}.m2d b{width:6px;height:6px;border-radius:50%}.m2d s{width:8px;height:3px;border-radius:2px;background:#8fe3b0;align-self:center}.m2det2{border-top:1px solid color-mix(in srgb,currentColor 12%,transparent);padding-top:8px}.m2bar{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:8px 0;font-size:.88rem}.m2bar div{grid-column:1/-1;height:5px;border-radius:5px;background:color-mix(in srgb,currentColor 10%,transparent);overflow:hidden}.m2bar i{display:block;height:100%;background:#f3c9a8}.m2k>.m2hd{cursor:pointer;display:flex;align-items:center;justify-content:space-between}.m2k>.m2hd:after{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);transition:transform .25s;margin-left:10px;opacity:.55}.m2k.shut>.m2hd:after{transform:rotate(-45deg)}.m2k.shut>*:not(.m2hd){display:none}.m2k:not(.shut)>*:not(.m2hd){animation:m2in .3s ease}@keyframes m2in{from{opacity:0;transform:translateY(-4px)}}@media(prefers-reduced-motion:reduce){.m2k *{animation:none!important}}`;document.head.appendChild(css);
+try{const st=localStorage.getItem("lhTab");if(st&&TABS[st]&&typeof T[st]==="function")tab=st}catch(e){}
+const _rt=render;render=function(){_rt.apply(this,arguments);try{localStorage.setItem("lhTab",tab)}catch(e){}};
+render();
+})();
+
 </script>
 </body>
 </html>
