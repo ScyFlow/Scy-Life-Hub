@@ -307,7 +307,7 @@ h2.el:before{content:"";display:inline-block;width:7px;height:7px;margin-right:1
 <script>try{if(localStorage.getItem("lhLock")!=="off")document.documentElement.classList.add("locked")}catch(e){}</script></head>
 <body>
 <div class="w">
-<header><span class="bow"><span class="bw">🎀</span>My Everyday Tracker<span class="bw">🎀</span></span><h1>Scy's Life Hub</h1><p class="gr" id="gr"></p><p id="dt"></p><div class="dayp" id="dayp"></div><div class="frm" style="justify-content:center;margin:8px 0 0"><button class="ghost" data-a="sugOn">✨ Reminders</button><button class="ghost" id="todoHdrBtn" data-a="todoModalToggle">📝 To-Do</button><button class="ghost" id="bkb" style="display:none">⚙ Backup</button></div></header>
+<header><span class="bow"><span class="bw">🎀</span>My Everyday Tracker<span class="bw">🎀</span></span><h1>Scy's Life Hub</h1><p class="gr" id="gr"></p><p id="dt"></p><div class="dayp" id="dayp"></div><div class="frm" style="justify-content:center;margin:8px 0 0"><button class="ghost" data-a="sugOn">✨ Reminders</button><button class="ghost" id="todoHdrBtn" data-a="todoModalToggle">📝 To-Do</button><button class="ghost" id="bkb">⚙ Backup</button></div></header>
 <div id="todoSlot"></div>
 <div class="card" id="bk"><h2>Import / Export</h2>
 <p class="soft">Export copies all your data as a code. Import accepts that code, or the backup code from your old PDD tracker.</p>
@@ -670,7 +670,7 @@ function daySelector(scope,id,selectedDays){
 }
 
 // Removed standalone Calendar tab; merged into Overview
-const GRP=[["Daily",["over"]],["Care",["gym","clean","stock","chi","me"]],["Trackers",["pdd","bud"]]];
+const GRP=[["Daily",["over","gym"]],["Home & life",["clean","stock","chi"]],["Finances",["bud","pdd"]],["Personal",["me"]]];
 const TABS={over:"🏠 Overview",gym:"🧘 Activity",clean:"🧼 Cleaning",stock:"🛍️ Stocks",chi:"🐶 Chi",me:"💗 Me",pdd:"📦 PDD Tracker",bud:"💰 Budget Tracker"};
 
 const form=(a,f)=>`<div class="frm">`+f.map(([k,p,t,o])=>t==="sel"?`<select data-k="${k}">${o.map(x=>`<option>${x}</option>`).join("")}</select>`:`<input data-k="${k}" type="${t||"text"}" placeholder="${p}" ${t==="date"?`value="${today()}"`:""} ${t==="number"?'step="any"':""} ${o||""}>`).join("")+`<button data-a="${a}" data-form>Add</button></div>`;
@@ -2127,8 +2127,554 @@ function enh(keep){if(tab!=="me")return;const m=M();let n=0;document.querySelect
 {const c2=document.createElement("style");c2.textContent=`.m2asn{display:flex;align-items:center;gap:6px;margin:2px 0 10px}.m2asn i{width:26px;height:6px;border-radius:9px;background:color-mix(in srgb,currentColor 14%,transparent)}.m2asn i.on{background:var(--pink,#ff85ab)}.m2asn i.sk{background:color-mix(in srgb,currentColor 38%,transparent)}.m2asn small{margin-left:auto;opacity:.75}.m2sp.skp{opacity:.55}.m2sp.skp p{text-decoration:line-through;margin:2px 0}.m2rh{font-size:.8rem;margin:8px 0 0}.m2rd{display:flex;gap:4px;margin:8px 0}.m2rd i{flex:1;height:5px;border-radius:9px;background:color-mix(in srgb,currentColor 14%,transparent)}.m2rd i.l{background:var(--pink,#ff85ab)}.m2bs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:-4px 0 12px}.m2bs span{border:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:14px;padding:8px 4px}.m2bs b{display:block;font-size:1.15rem;font-weight:500}.m2bs small{opacity:.75;font-size:.72rem}`;document.head.appendChild(c2)}
 {const c4=document.createElement("style");c4.textContent=`.m2wn{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.m2wl{font-weight:500;letter-spacing:.02em}.m2ctx{font-size:.82rem;margin:6px 0 12px}.m2wq{padding:10px 0;border-top:1px solid color-mix(in srgb,currentColor 10%,transparent)}.m2wq p{margin:4px 0 0;line-height:1.55}.m2wr{margin:8px 0 12px}.m2jf textarea{min-height:72px;resize:vertical}.m2 button{min-height:38px}.m2h{padding:10px 0}@media(max-width:560px){.m2wn{flex-direction:column;align-items:stretch}.m2wn button{width:100%}.m2 .m2f{flex-direction:column;align-items:stretch}.m2gal{grid-template-columns:repeat(2,1fr)}}`;document.head.appendChild(c4)}
 const css=document.createElement("style");css.textContent=`.m2 textarea,.m2 input,.m2 select{width:100%;box-sizing:border-box;font:inherit;background:transparent;color:inherit;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:12px;padding:8px 10px}.m2l{display:block;margin:8px 0;font-size:.82rem;opacity:.9}.m2l textarea,.m2l input{margin-top:4px;resize:vertical}.m2d{margin:0}.m2sp,.m2idea{border:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:16px;padding:12px 14px;margin:8px 0}.m2sp.rare{border-color:#f3c9a8;background:linear-gradient(135deg,rgba(243,201,168,.14),transparent)}.m2tag{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:#f3c9a8}.m2ok{color:#8fe3b0}.m2chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.m2chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;background:transparent;color:inherit;border:1px solid color-mix(in srgb,currentColor 20%,transparent);cursor:pointer;font-size:.85rem}.m2chip i{width:8px;height:8px;border-radius:50%;background:var(--c)}.m2chip.on{background:color-mix(in srgb,var(--c) 22%,transparent);border-color:var(--c)}.m2wat{display:flex;align-items:center;gap:6px;margin:10px 0}.m2wat u{width:12px;height:16px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;border:1px solid #7fb5ff;display:inline-block}.m2wat u.f{background:#7fb5ff}.m2f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:end;margin:8px 0}.m2det{margin:6px 0;border-top:1px solid color-mix(in srgb,currentColor 10%,transparent);padding-top:6px}.m2det summary{cursor:pointer;padding:6px 0}.m2h{padding:6px 0;border-top:1px dashed color-mix(in srgb,currentColor 12%,transparent);font-size:.88rem}.m2h p{margin:4px 0}.m2pin{display:inline-block;margin:3px;padding:3px 10px;border-radius:999px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);font-size:.85rem}.m2pin u,.m2g u{cursor:pointer;opacity:.6;text-decoration:none;font-size:.75rem}.m2sc{margin:8px 0}.m2gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}.m2g{border:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:14px;padding:8px;font-size:.85rem}.m2g img,.m2ph{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:grid;place-items:center;background:rgba(243,201,168,.15)}.m2hr{border:0;border-top:1px solid color-mix(in srgb,currentColor 12%,transparent);margin:14px 0}.m2nav{display:flex;justify-content:space-between;align-items:center}.m2cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:8px 0;text-align:center}.m2cal em{font-style:normal;opacity:.5;font-size:.75rem}.m2d{aspect-ratio:1;border-radius:10px;border:0;background:transparent;color:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:2px}.m2d.td{outline:1px solid #f3c9a8}.m2d.on{background:color-mix(in srgb,#f3c9a8 22%,transparent)}.m2d em{display:flex;gap:3px;height:6px}.m2d b{width:6px;height:6px;border-radius:50%}.m2d s{width:8px;height:3px;border-radius:2px;background:#8fe3b0;align-self:center}.m2det2{border-top:1px solid color-mix(in srgb,currentColor 12%,transparent);padding-top:8px}.m2bar{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:8px 0;font-size:.88rem}.m2bar div{grid-column:1/-1;height:5px;border-radius:5px;background:color-mix(in srgb,currentColor 10%,transparent);overflow:hidden}.m2bar i{display:block;height:100%;background:#f3c9a8}.m2k>.m2hd{cursor:pointer;display:flex;align-items:center;justify-content:space-between}.m2k>.m2hd:after{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);transition:transform .25s;margin-left:10px;opacity:.55}.m2k.shut>.m2hd:after{transform:rotate(-45deg)}.m2k.shut>*:not(.m2hd){display:none}.m2k:not(.shut)>*:not(.m2hd){animation:m2in .3s ease}@keyframes m2in{from{opacity:0;transform:translateY(-4px)}}@media(prefers-reduced-motion:reduce){.m2k *{animation:none!important}}`;document.head.appendChild(css);
+/* ===== Me Studio (Phase 1). Own storage key "lhStudio"; existing data untouched ===== */
+{const K="lhStudio",day=()=>new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Manila"});
+function studioDefaults(x){
+ if(!x||typeof x!=="object"||Array.isArray(x))throw Error("Invalid Studio data");
+ const defaults={acts:[],routines:["Morning","Evening","Shower","Everything shower","Skincare","Hair care","Body care","Grooming","Weekly reset","Monthly maintenance"].map((n,i)=>({id:"r"+i,n,min:"",time:"",steps:""})),products:[],items:[],becoming:[],hist:[],std:["Personal hygiene","Clean, appropriate clothing","Maintained nails","Healthy hair habits","Consistent skincare","Clean shoes and bags","Organized surroundings","Intentional purchasing","Good posture","Good manners and communication","Punctuality","Financial discipline","Personal development","Rest and self-respect"],reset:["Review waxing and grooming dates","Clean beauty tools","Check product expiry","Inspect clothing and repairs","Organize shoes, bags, accessories","Tidy drawers, vanity, bathroom","Review goals and habits","Reflect on last month","Set new intentions","Review unnecessary spending"],tick:{}};
+ for(const k of Object.keys(defaults)){if(x[k]==null)x[k]=defaults[k];else if(k==="tick"?typeof x[k]!=="object"||Array.isArray(x[k]):!Array.isArray(x[k]))throw Error("Invalid Studio collection: "+k)}
+ return x;
+}
+let X={},ok=true;try{X=studioDefaults(JSON.parse(localStorage.getItem(K)||"{}"))}catch(e){ok=false;X=studioDefaults({})}
+const put=()=>{if(ok)try{localStorage.setItem(K,JSON.stringify(X))}catch(e){alert("Storage is full. Export a backup.")}};
+const E=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const CATS=["Face & skin","Hair","Body","Waxing & hair removal","Nails & hands","Feet","Oral","Intimate hygiene","Grooming","Wellness","Declutter: wardrobe","Declutter: beauty","Declutter: belongings","Declutter: digital","Declutter: space"];
+/* name, category, repeat days, minutes, how/safety */
+const LIB=[["Morning skincare",0,1,10,"Cleanse, moisturize, sunscreen."],["Evening skincare",0,1,15,"Remove sunscreen and makeup, cleanse, moisturize."],["Gentle exfoliation",0,7,10,"1–2× a week at most. Skip irritated or freshly waxed skin."],["Face mask",0,7,20,"Follow the label."],["Lip care",0,1,2,"Balm with SPF by day."],["Pimple care",0,0,5,"Don’t pick. See a dermatologist if painful or persistent."],["Facial grooming / treatment",0,30,45,"Patch test new treatments."],
+["Shampoo and condition",1,3,20,"Adjust to your scalp."],["Hair mask / treatment",1,7,30,"Follow the label."],["Scalp care or oiling",1,14,20,"Skip oil if it worsens flakes or breakouts."],["Hair trim",1,70,45,""],
+["Shower and lotion",2,1,20,"Moisturize on damp skin, including neck, elbows, knees."],["Body scrub",2,7,15,"Not on broken or waxed skin."],["Body acne care",2,3,5,"See a dermatologist if it persists."],["Underarm care",2,7,5,"Gentle only."],
+["Underarm waxing",3,28,30,"Usually 3–6 weeks. Wait 24h before deodorant or exercise."],["Leg waxing",3,35,60,"Usually 4–6 weeks; hair about 6mm. No sun or scrubbing for 48h."],["Arm waxing",3,35,40,"Patch test first. Never over irritated skin."],["Bikini line grooming",3,35,45,"External line only. Stop if irritated."],["Facial hair removal",3,28,15,"Don’t wax skin using retinoids or acids. Ask a professional."],["Shaving",3,3,10,"Clean razor, shave gel, replace blades."],
+["Manicure and cuticles",4,14,45,"Push, don’t cut, cuticles."],["Nail trim",4,10,10,""],["Pedicure and toenails",5,28,60,"Trim straight across."],["Foot soak and heel care",5,7,25,"Moisturize after. Avoid soaking broken skin."],
+["Brush, floss, tongue",6,1,8,"Brush twice daily."],["Mouthwash",6,1,1,""],["Dental cleaning",6,180,60,"Or as your dentist advises."],
+["External intimate care",7,1,5,"Water, or mild unscented wash outside only. No douching."],["Period care",7,28,5,"Change products regularly."],
+["Brows and lashes",8,21,20,"Remove eye makeup gently."],["Fragrance and deodorant",8,1,2,""],
+["Hydration and sleep wind-down",9,1,15,""],["Exercise",9,2,30,""],["Rest and relaxation",9,7,60,""],["Wellness check-up",9,365,60,""],
+["Wardrobe edit",10,30,60,"First week. Sort: no longer worn, poor fit, damaged, donate, sell."],["Makeup and tools edit",11,30,45,"Second week. Check expiry and duplicates; wash brushes and sponges."],["Bags and belongings edit",12,30,45,"Third week. Wallets, jewelry, documents, cables."],["Digital declutter",13,30,30,"Fourth week. Back up before deleting photos."],["Personal space reset",14,30,45,"Drawers, vanity, bathroom, desk."]];
+const S=(k,l,o)=>[k,l,"sel",o],F={
+acts:[["n","Activity"],S("cat","Category",CATS),["date","Date","date"],["time","Time","time"],["min","Minutes","number"],["rep","Repeat every (days, 0 = once)","number"],["last","Last completed","date"],S("rem","Reminder",["On the day","1 day before","3 days before","None"]),["note","Notes / checklist","area"]],
+routines:[["n","Routine"],["min","Minutes","number"],["time","Reminder time","time"],["steps","Steps, one per line, in order","area"]],
+products:[["n","Product"],["brand","Brand"],["cat","Category"],["bought","Purchased","date"],["opened","Opened","date"],["exp","Expires","date"],S("left","Remaining",["Full","Half","Running low","Empty"]),S("buy","Repurchase",["Undecided","Restock","Do not repurchase"]),["note","Notes","area"]],
+items:[["n","Item"],["cat","Category"],["bought","Purchased","date"],["cond","Condition"],["used","Last used","date"],["freq","How often used"],["exp","Expires","date"],S("st","Decision",["Keep","Donate","Sell","Repair","Discard","Undecided"]),["review","Decide by","date"],["note","Notes","area"]],
+becoming:[S("t","Type",["Intention","Future self vision","Appearance goal","Standard","Habit","Aspiration","Promise","Milestone"]),["n","In your words","area"],["date","Date","date"]]};
+let view="Today",edit=null,open={},month=day().slice(0,7),pick=day();window.hubStudioNavigate=d=>{view=d<day()?"Overdue":d>day()?"Upcoming":"Today";};
+const add=(d,n)=>{const x=new Date(d+"T12:00Z");x.setUTCDate(x.getUTCDate()+ +n);return x.toISOString().slice(0,10)};
+const btn=(a,l,id="",c="ghost")=>`<button type="button" class="${c}" data-s="${a}" data-id="${E(id)}">${l}</button>`;
+function form(k){const v=edit&&edit.k===k?edit.v:{};return `<div class="frm" id="f-${k}">${F[k].map(([f,l,t,o])=>`<label class="sl">${l}${t==="sel"?`<select data-f="${f}">${(v[f]&&!o.includes(v[f])?[...o,v[f]]:o).map(x=>`<option${v[f]===x?" selected":""}>${x}</option>`).join("")}</select>`:t==="area"?`<textarea data-f="${f}">${E(v[f])}</textarea>`:`<input data-f="${f}" type="${t||"text"}" value="${E(v[f])}">`}</label>`).join("")}${btn("save",v.id?"Save changes":"Add",k,"")}${v.id?btn("cancel","Cancel"):""}</div>`}
+const row=(k,x,sub,more="")=>`<div class="row"><div class="g"><b>${E(x.n)}</b><small>${E(sub)}</small></div><span>${more}${btn("edit","Edit",k+":"+x.id)}${btn("del","✕",k+":"+x.id)}</span></div>`;
+const act=a=>row("acts",a,[a.cat,a.date,a.time,a.min&&a.min+" min",a.done?"Completed":a.date<day()?"Overdue":""].filter(Boolean).join(" · "),a.done?"":btn("done","Done",a.id,""));
+const list=(a,empty)=>a.length?a.sort((p,q)=>(String(p.date||"")+String(p.time||"")).localeCompare(String(q.date||"")+String(q.time||""))).map(act).join(""):`<p class="soft">${empty}</p>`;
+const sec=(id,title,body)=>`<details class="card" data-d="${id}"${open[id]?" open":""}><summary><h2>${title}</h2></summary>${body}</details>`;
+const checks=(key,arr,per)=>arr.map((s,i)=>{const t=key+"|"+per+"|"+s;return `<label class="sc"><input type="checkbox" data-t="${E(t)}"${X.tick[t]?" checked":""}> ${E(s)}</label>`}).join("");
+const editor=k=>`<details><summary>Edit this list</summary><textarea data-l="${k}">${E(X[k].join("\n"))}</textarea></details>`;
+function cal(){const[y,m]=month.split("-").map(Number),lead=new Date(Date.UTC(y,m-1,1)).getUTCDay(),n=new Date(Date.UTC(y,m,0)).getUTCDate();let h=`<div class="frm">${btn("mon","‹",-1)}<b>${month}</b>${btn("mon","›",1)}</div><div class="cg">`+["S","M","T","W","T","F","S"].map(d=>`<div class="cd">${d}</div>`).join("")+"<i></i>".repeat(lead);
+for(let d=1;d<=n;d++){const k=month+"-"+String(d).padStart(2,"0"),c=X.acts.filter(a=>a.date===k&&!a.done).length;h+=`<button type="button" class="mc${k===pick?" sel":""}${k===day()?" tdy":""}" data-s="pick" data-id="${k}">${d}${c?"<em></em>":""}</button>`}
+const on=X.acts.filter(a=>a.date===pick),mins=on.reduce((s,a)=>s+(+a.min||0),0),wax=on.some(a=>/wax/i.test(a.n))&&on.some(a=>/scrub|exfoli/i.test(a.n));
+return h+`</div><h3>${pick}: ${mins} minutes planned</h3>${wax?'<p class="soft">Waxing and exfoliation are on the same day. Move one to protect your skin.</p>':""}${list(on,"A free day. Add something below or keep it free.")}`}
+function html(){const t=day(),todo=X.acts.filter(a=>!a.done),V={Today:()=>list(todo.filter(a=>a.date===t),"Nothing scheduled today."),Upcoming:()=>list(todo.filter(a=>a.date>t),"Nothing upcoming."),Overdue:()=>list(todo.filter(a=>a.date<t),"Nothing overdue."),Calendar:cal,Completed:()=>list(X.acts.filter(a=>a.done),"Nothing completed yet."),History:()=>X.hist.slice().reverse().map(h=>`<p>${E(h.date)} · ${E(h.n)}</p>`).join("")||'<p class="soft">History starts with your first completion.</p>'};
+const due=todo.filter(a=>a.rem!=="None"&&a.date&&a.date>t&&add(a.date,a.rem==="3 days before"?-3:a.rem==="1 day before"?-1:0)<=t);
+const alerts=X.products.filter(p=>(p.exp&&p.exp<=add(t,30))||p.left==="Running low"||p.left==="Empty"||p.buy==="Restock"),names=X.products.map(p=>String(p.n||"").trim().toLowerCase());
+const AFF=["Care is something you give yourself, not something you earn.","Small rituals count.","Choose what you already love and use it well.","Rest belongs in the plan.","You are becoming her at your own pace."];
+return `<div class="card sh"><p class="soft">${new Date().toLocaleDateString("en-PH",{timeZone:"Asia/Manila",dateStyle:"full"})}</p><h2>The art of becoming her</h2><p>${AFF[+t.slice(8)%5]}</p>${X.becoming.filter(b=>b.t==="Intention").slice(-3).map(b=>`<p>♡ ${E(b.n)}</p>`).join("")}</div>
+<div class="card"><h2>Self-care studio</h2><div class="st-tabs">${Object.keys(V).map(v=>btn("view",v,v,v===view?"":"ghost")).join("")}</div>${due.length?`<p>Coming soon: ${due.map(a=>E(a.n)+" ("+a.date+")").join(", ")}</p>`:""}${V[view]()}</div>`
++sec("plan",edit&&edit.k==="acts"?"Edit activity":"Schedule an activity",form("acts"))
++sec("lib","Care library",CATS.map((c,i)=>`<details><summary>${c}</summary>${LIB.map((l,j)=>l[1]===i?`<div class="row"><div class="g"><b>${l[0]}</b><small>${l[2]?"Every "+l[2]+" days":"As needed"} · ${l[3]} min. ${l[4]}</small></div>${btn("lib","Add",j)}</div>`:"").join("")}</details>`).join(""))
++sec("rt","My routines and Everything Day",`<p class="soft">For your Everything Day, open the Calendar, pick a date and add activities. Times set their order, and the total is counted for you.</p>`+X.routines.map(r=>`<details><summary>${E(r.n)} ${r.min?"· "+E(r.min)+" min":""} ${r.time?"· "+E(r.time):""}</summary>${checks(r.id,r.steps.split("\n").filter(Boolean),t)}${btn("edit","Edit steps","routines:"+r.id)}</details>`).join("")+form("routines"))
++sec("dc","Decluttering studio and calendar",`<p class="soft">Suggested monthly rhythm: wardrobe, beauty, belongings, then digital and space. Dates are yours to change.</p>${btn("plan4","Plan my next four weeks")}${list(todo.filter(a=>String(a.cat||"").startsWith("Declutter")),"No sessions scheduled.")}<h3>Items and decisions</h3>${X.items.map(x=>row("items",x,[x.st,x.cat,x.st==="Undecided"&&x.review&&"review "+x.review].filter(Boolean).join(" · "))).join("")}${form("items")}`)
++sec("mr","Monthly reset",checks("reset",X.reset,t.slice(0,7))+editor("reset"))
++sec("pi",`Beauty and product inventory${alerts.length?" ("+alerts.length+" to check)":""}`,X.products.map(p=>{const dup=names.filter(n=>n===String(p.n||"").trim().toLowerCase()).length>1;return row("products",p,[p.brand,p.left,p.exp&&(p.exp<t?"Expired ":"Expires ")+p.exp,p.buy==="Restock"&&"On restock list",dup&&"You own more than one"].filter(Boolean).join(" · "))}).join("")+form("products"))
++sec("se","The standards edit",checks("std",X.std,t.slice(0,7))+editor("std"))
++sec("wb","The woman I’m becoming",X.becoming.slice().reverse().map(b=>row("becoming",b,[b.t,b.date].filter(Boolean).join(" · "))).join("")+form("becoming"))
++sec("bk","Studio backup",`<p class="soft">Studio records are saved in this browser. This copies or restores the Studio only.</p><textarea id="sbk"></textarea>${btn("exp","Show backup")}${btn("imp","Restore from box")}`)}
+const GR={me:[["Future me and growth",/Future me|Personal growth/],["Routines and rituals",/My rituals|Self-Care Routines|Daily check-in/],["Journal and memories",/My journal|Little wins|My reflections|Little things|Creative archive|My week/],["Little rewards",/\b(gp|gs|lq|bg-card)\b|Glow score|Art Spark|Just me|Idea jar|Petal ledger/]],over:[["Around your life hub",/Summary|Recent Tab|Achievements/],["Little rewards",/\b(gp|gs)\b/]]};
+function group(){const m=document.getElementById("m");if(m.querySelector(":scope>.grp"))return;const cards=[...m.querySelectorAll(":scope>.card")];for(const[n,re]of GR[tab]||[["Little rewards",/\b(gp|gs)\b/]]){const hit=cards.filter(c=>c.parentElement===m&&re.test(c.className+" "+(c.querySelector("h2,h3")?.textContent||"")));if(!hit.length)continue;const d=document.createElement("details");d.className="card grp";d.dataset.d="g-"+tab+n;d.open=!!open[d.dataset.d];d.innerHTML=`<summary><h2>${n}</h2></summary>`;d.append(...hit);m.append(d)}}
+function peek(){const m=document.getElementById("m"),due=X.acts.filter(a=>!a.done&&a.date<=day());document.getElementById("stov")?.remove();if(tab!=="over"||!due.length)return;const c=document.createElement("div");c.id="stov";c.className="card";c.innerHTML="<h2>Personal care due</h2>"+due.slice(0,4).map(a=>`<div class="row"><span class="g">${E(a.n)}</span><span>${a.date<day()?"Overdue":"Today"}</span></div>`).join("");m.firstElementChild?m.firstElementChild.after(c):m.append(c)}
+function draw(){const m=document.getElementById("m");let b=document.getElementById("st");if(tab!=="me"){b&&b.remove();return}if(!b){b=document.createElement("div");b.id="st"}m.prepend(b);const y=scrollY;b.innerHTML=(ok?"":'<p class="card">Studio data could not be read, so nothing will be saved over it.</p>')+html();scrollTo(0,y)}
+document.addEventListener("toggle",e=>{const d=e.target.dataset&&e.target.dataset.d;if(d)open[d]=e.target.open},true);
+document.addEventListener("change",e=>{const d=e.target.dataset;if(!e.target.closest("#st"))return;if(d.t){e.target.checked?X.tick[d.t]=1:delete X.tick[d.t];put()}else if(d.l){X[d.l]=e.target.value.split("\n").filter(Boolean);put();draw()}});
+document.addEventListener("click",e=>{const el=e.target.closest("#st [data-s]");if(!el)return;const a=el.dataset.s,id=el.dataset.id,[k,i]=id.split(":"),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+if(a==="view")view=id;else if(a==="pick")pick=id;else if(a==="mon"){month=add(month+"-15",30*id).slice(0,7)}
+else if(a==="save"){const v={...(edit&&edit.k===id?edit.v:{id:uid()})};el.parentElement.querySelectorAll("[data-f]").forEach(x=>v[x.dataset.f]=x.value.trim());if(!v.n)return alert("Add a name first.");if(id==="acts"&&!v.date)v.date=pick;const n=X[id].findIndex(x=>x.id===v.id);n<0?X[id].push(v):X[id][n]=v;edit=null}
+else if(a==="edit"){edit={k,v:X[k].find(x=>x.id===i)};open[{acts:"plan",routines:"rt",items:"dc",products:"pi",becoming:"wb"}[k]]=true}
+else if(a==="cancel")edit=null;else if(a==="del"){if(!confirm("Delete this record?"))return;X[k]=X[k].filter(x=>x.id!==i)}
+else if(a==="done"){const x=X.acts.find(x=>x.id===id),t=day();const next=prompt("Completed today. Next session date (YYYY-MM-DD), or leave blank for none:",+x.rep?add(t,x.rep):"");if(next===null)return;if(next&&!/^\d{4}-\d\d-\d\d$/.test(next))return alert("Use YYYY-MM-DD.");x.done=true;x.last=t;X.hist.push({n:x.n,date:t});if(next)X.acts.push({...x,id:uid(),date:next,done:false})}
+else if(a==="lib"){const l=LIB[id];edit={k:"acts",v:{n:l[0],cat:CATS[l[1]],date:pick,min:l[3],rep:l[2],note:l[4]}};open.plan=true}
+else if(a==="plan4"){[10,11,12,13].forEach((c,w)=>{const l=LIB.find(l=>l[1]===c);if(!X.acts.some(x=>x.n===l[0]&&!x.done))X.acts.push({id:uid(),n:l[0],cat:CATS[c],date:add(day(),7*w),time:"",min:l[3],rep:28,note:l[4]})})}
+else if(a==="exp"){document.getElementById("sbk").value=JSON.stringify(X);return}
+else if(a==="imp"){try{const d=JSON.parse(document.getElementById("sbk").value);if(!Array.isArray(d.acts))throw 0;const next=studioDefaults(d);if(!confirm("Replace Studio records with this backup?"))return;X=next;ok=true}catch(e){return alert("That is not a Studio backup.")}}
+put();draw();if(a==="edit"||a==="lib")document.getElementById("f-"+(a==="lib"?"acts":k)).scrollIntoView({behavior:"smooth"})});
+const css=document.createElement("style");css.textContent=`#st{--g:#f3c9a8}#st .sh{border-color:var(--g);text-align:center}#st summary{cursor:pointer;padding:6px 0}#st summary h2,.grp>summary h2{display:inline-flex;width:calc(100% - 24px);margin:0}#st h3{font:700 18px 'Cormorant Garamond',Georgia,serif;color:var(--pink)}.grp>summary{cursor:pointer}.grp>.card{margin:12px 0}details[open]>:not(summary){animation:stin .25s ease}@keyframes stin{from{opacity:0}}@media(prefers-reduced-motion:reduce){details[open]>*{animation:none!important}}#st .st-tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}#st button{min-height:40px}#st .sr{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--line)}#st small{display:block;color:var(--soft)}#st .sl{flex:1 1 160px;font-size:12px;color:var(--soft);display:flex;flex-direction:column}#st .sl:has(textarea){flex-basis:100%}#st .sc{display:flex;gap:10px;padding:8px 0}#st .sc input{flex:none;min-height:20px}#st .cg{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}#st .cg .mc{padding:4px 0;min-width:0;background:transparent;color:var(--ink)}#st .cg .sel{box-shadow:0 0 0 1px var(--g)!important}#st .cg .tdy{color:#151114}#st em{display:block;width:5px;height:5px;border-radius:9px;background:currentColor;margin:auto}`;document.head.append(css);
+const prev=render;render=function(){prev.apply(this,arguments);try{draw();group();peek()}catch(e){console.error(e)}};}
 try{const st=localStorage.getItem("lhTab");if(st&&TABS[st]&&typeof T[st]==="function")tab=st}catch(e){}
 const _rt=render;render=function(){_rt.apply(this,arguments);try{localStorage.setItem("lhTab",tab)}catch(e){}};
+render();
+})();
+
+</script>
+<script>
+/* Phase 3.1 additive presentation and development layer */
+(function(){
+const day=()=>new Date(Date.now()+8*3600000).toISOString().slice(0,10), key='lhPhase31';
+let state; try{state=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){state=null}
+const get=()=>state||{}, store=()=>{if(!state)throw Error('Existing Phase 3.1 data unreadable');localStorage.setItem(key,JSON.stringify(state))};
+const E=esc, B=(a,t)=>`<button class="ghost" data-p31="${a}">${t}</button>`, card=(t,b)=>`<section class="card"><h2>${t}</h2>${b}</section>`;
+const themes=[['Self-respect','Name one boundary you can honor.'],['Discipline','Choose one small action and finish it.'],['Confidence','Practice one thing before judging yourself.'],['Patience','Give a difficult task ten quiet minutes.'],['Communication','Ask a question before making an assumption.'],['Consistency','Repeat one useful habit today.'],['Money','Review one purchase before committing.'],['Learning','Write one thing you learned.'],['Independence','Try solving one manageable problem yourself.'],['Rest','Make room for a genuine break.'],['Kindness','Speak to yourself with care.'],['Creativity','Make something without grading it.']];
+const lines=['Small choices can shape a meaningful life.','Progress does not need an audience.','Make room for what matters.','A thoughtful beginning is enough for today.','Practice makes the unfamiliar less intimidating.','You can change direction without losing your progress.','A quiet effort is still an effort.','Choose what you can sustain.','Notice what is within your control.','Leave space for tomorrow.'];
+const wisdom=themes.flatMap(([t,a])=>lines.map(q=>({q:t+' — '+q,a,t}))); const index=()=>Math.floor(Date.parse(day())/86400000)%wisdom.length;
+const lessons=[['Posture & grace','5','Beginner','Sit with feet supported; relax shoulders; gently turn head each way; stand and walk comfortably.','Comfort and body awareness'],['Gentle yoga','10','Beginner','Breathe slowly for 2 minutes; do gentle cat-cow for 3; rest in a comfortable seated position for 2; finish with easy stretches for 3.','Mobility and relaxation'],['Mat Pilates','15','Beginner','Lie with knees bent; breathe for 3 minutes; alternate heel slides for 4; gentle pelvic tilts for 4; rest and breathe for 4.','Core control'],['Mobility & relaxation','20','Beginner','Walk gently for 5 minutes; circle shoulders and ankles for 5; stretch comfortably for 5; breathe quietly for 5.','Comfortable movement'],['Grooming & presentation','5','Beginner','Check clothing for stains; clean shoes; choose a simple hair routine; use gentle hygiene products.','Neatness without pressure'],['Communication & etiquette','5','Beginner','Introduce yourself aloud; listen without interrupting; summarize what you heard; practice a respectful disagreement.','Clear communication'],['Knowledge & learning','10','Beginner','Choose English, finance, technology, healthcare, art, culture or practical skills. Read a trusted resource and write one takeaway.','Build understanding'],['Confidence & emotional growth','5','Beginner','Name a feeling; identify what you can control; write one respectful boundary and one next step.','Self-awareness']];
+let view='home', opened=new Set(), challenge=0; const prompts=['Write a tiny poem','Describe an ordinary object beautifully','Tell a story in three sentences','Write a funny sentence','Invent a tiny fictional shop'];const words=['moon','ribbon','rain','tea','window','garden','paper','gold','cloud','river','quiet','lantern'];
+const pick=()=>prompts[(Math.floor(Date.parse(day())/86400000)+challenge)%prompts.length]+' using '+[0,1,2].map(i=>words[(challenge*3+i*5+Math.floor(Date.parse(day())/86400000))%words.length]).join(', ');
+function group(n,nodes){let d=document.createElement('details');d.className='card p31group';d.dataset.p31group=n;d.open=opened.has(n);let h=document.createElement('summary');h.textContent=n;d.append(h,...nodes);return d}
+function draw(){
+ if(tab!=='me')return;
+ const m=document.getElementById('m'),studio=m.querySelector('#st');if(!studio)return;
+ const cards=[...m.children].filter(x=>x!==studio).flatMap(x=>x.matches('.grp')?[...x.children].filter(y=>y.tagName!=='SUMMARY'):[x]);
+ const buckets={journal:[],growth:[],creative:[],routine:[],more:[],backup:[]};
+ let garden=null,check=null,ritual=null;const bloomDetails=[];
+ for(const c of cards){
+   const t=(c.dataset.m2t||c.querySelector('h2,h3,summary,.eyebrow')?.textContent||'').trim();
+   if(c.matches('.bg-card')&&/bloom garden/i.test(t)){garden=c;continue}
+   if(c.matches('.m2bs,.m2rh')){bloomDetails.push(c);continue}
+   if(c.matches('.tab-bk')){buckets.backup.push(c);continue}
+   // The outer section is the disclosure; keep the contents available without double-collapsing.
+   if(c.matches('.m2k')){c.classList.remove('m2k','shut');c.querySelector('.m2hd')?.classList.remove('m2hd')}
+   if(/daily check-in/i.test(t)&&!check){check=c;continue}
+   if(/my rituals today/i.test(t)&&!ritual){ritual=c;continue}
+   if(/art spark|idea jar|creative archive/i.test(t))buckets.creative.push(c);
+   else if(/journal|little things|little wins|reflection|my week|just me|future me|my notes/i.test(t))buckets.journal.push(c);
+   else if(/personal growth|woman i.m becoming|learning|goals|books/i.test(t))buckets.growth.push(c);
+   else if(/ritual|self.care routine|self.care calendar/i.test(t))buckets.routine.push(c);
+   else if(!c.matches('.stats')&&!/glow score/i.test(t))buckets.more.push(c);
+ }
+ const t=day(),w=wisdom[index()], care=(D.meTasks||[]).filter(x=>isMeDueOn(x,t)), done=care.filter(x=>isMeDoneOn(x,t)).length;
+ let st=[];try{st=(JSON.parse(localStorage.getItem('lhStudio')||'{}').acts||[]).filter(x=>!x.done&&x.date<=t)}catch(e){}
+ const hero=document.createElement('div');hero.id='me-welcome';hero.className='me-welcome-grid';
+ if(garden){if(bloomDetails.length){const d=document.createElement('details');d.className='me-bloom-details';d.innerHTML='<summary>Bloom details</summary>';d.append(...bloomDetails);garden.append(d)}hero.append(garden)}
+ const root=document.createElement('section');root.id='p31';root.className='card me-intro';root.innerHTML='<p class="soft">'+E(new Date().toLocaleDateString('en-PH',{timeZone:'Asia/Manila',dateStyle:'full'}))+'</p><h2>'+emoSpan("me","💗")+' Welcome, Scy</h2><div class="me-wisdom"><span class="eyebrow">Daily wisdom · '+E(w.t)+'</span><p class="me-quote">'+E(w.q.split(' — ').slice(1).join(' — '))+'</p><p>'+E(w.a)+'</p>'+B('fav',(get().fav||[]).includes(index())?'Remove favorite':'Save favorite')+'<details><summary>Favorite wisdom</summary>'+((get().fav||[]).map(i=>wisdom[i]?'<p>'+E(wisdom[i].q)+'</p>':'').join('')||'<p class="soft">No saved wisdom yet.</p>')+'</details></div><div class="me-today"><h3>My today</h3><p>'+done+' of '+care.length+' personal rituals complete'+(st.length?' · '+st.length+' studio appointment'+(st.length===1?'':'s')+' to review':'')+'</p>'+B('more','Routines')+' '+B('studio','Self-Care Studio')+'</div>';
+ hero.append(root);
+ const todaySection=document.createElement('div');todaySection.className='me-today-grid';if(check)todaySection.append(check);if(ritual)todaySection.append(ritual);
+ const orderNames=["my journal","little wins","little things about me","my reflections","my week","just me","future me"];
+ const rank=x=>{const n=(x.dataset.m2t||x.querySelector("h2")?.textContent||"").toLowerCase();const i=orderNames.findIndex(k=>n.includes(k));return i<0?orderNames.length:i};
+ buckets.journal.sort((a,b)=>rank(a)-rank(b));const j=group('Journal & Memories',buckets.journal);
+ const creative=group('Creative Corner',buckets.creative),extra=document.createElement('div');
+ extra.innerHTML=card('Creative writing',`<p>${E(pick())}</p>${B('surprise','Surprise me')}<textarea id="p31writing" placeholder="A few words are enough"></textarea>${B('creation','Save to creative archive')}`);
+ creative.append(extra);
+ const g=group("The Woman I'm Becoming",buckets.growth),lib=document.createElement('div');lib.className='me-library';
+ lib.innerHTML='<h3>Personal development sessions</h3>'+lessons.map((l,i)=>`<details class="me-lesson" data-me-lesson="${i}"${opened.has('lesson'+i)?' open':''}><summary>${E(l[0])} · ${l[1]} min</summary><p class="soft">${E(l[4])} · ${l[2]}</p><p>${E(l[3])}</p><p class="soft">${i<4?'Try at your own pace. Stop for pain, dizziness or unusual breathlessness.':'Practice at your own pace.'}</p>${B('routine'+i,(get().favorites||[]).includes(i)?'Remove favorite':'Favorite')}<div class="frm"><label>Date <input type="date" id="p31date${i}" value="${day()}"></label>${B('schedule'+i,'Schedule in Activity')}</div>${(D.todo||[]).filter(x=>!x.x&&window.hubLessonLookup(x)===i).length?'<p class="soft">Scheduled in Activity. <button class="ghost" data-hub-go="gym" data-hub-target="task">Open tasks</button></p>':''}<textarea id="p31note${i}" placeholder="Optional takeaway">${E((get().notes||{})[i]||'')}</textarea>${B('note'+i,'Save takeaway')}</details>`).join('');
+ g.append(lib);
+ const routines=group('Routines & rituals',buckets.routine),more=group('More personal sections',buckets.more);
+ const entry=document.createElement('section');entry.className='card me-studio-entry';entry.innerHTML='<div><h2>Self-Care Studio</h2><p class="soft">Appointments, beauty, products and personal maintenance.</p></div>'+B('studio','Enter Studio');
+ const back=document.createElement('div');back.id='me-studio-back';back.className='hub-actions';back.innerHTML=B('home','‹ Back to Me');
+ const home=[hero,todaySection,j,g,creative,entry,routines,more,...buckets.backup];
+ // The back link is external to #st, so Studio's own render never removes it.
+ m.replaceChildren(...home,back,studio);const isStudio=view==='studio';
+ home.forEach(x=>x.hidden=isStudio);back.hidden=!isStudio;studio.hidden=!isStudio;studio.style.display=isStudio?'':'none';
+ for(const [id,val] of drafts){const el=document.getElementById(id);if(el)el.value=val}
+}
+const drafts=new Map();let wasMe=false;
+window.hubLessonLookup=x=>{if(Number.isInteger(x.lesson)&&x.lesson>=0&&x.lesson<lessons.length)return x.lesson;const i=lessons.findIndex(l=>x.t===l[0]+" · "+l[1]+" min");return i>=0?i:null};
+let pendingTarget="";
+window.hubMeView=(v,target)=>{view=v;pendingTarget=target||""};
+const prev=render;render=function(){
+ if(wasMe){document.querySelectorAll('#m details[data-p31group]').forEach(d=>d.open?opened.add(d.dataset.p31group):opened.delete(d.dataset.p31group));
+ document.querySelectorAll('#m details[data-me-lesson]').forEach(d=>d.open?opened.add('lesson'+d.dataset.meLesson):opened.delete('lesson'+d.dataset.meLesson));
+ document.querySelectorAll('#p31writing,[id^="p31note"],[id^="p31date"]').forEach(e=>drafts.set(e.id,e.value))}
+ if(tab!=='me'&&wasMe)view='home';
+ if(tab==='me'&&pendingTarget){if(pendingTarget==='journal')opened.add('Journal & Memories');if(pendingTarget==='ritual')opened.add('Routines & rituals');if(pendingTarget.startsWith('lesson:')){opened.add("The Woman I'm Becoming");opened.add('lesson'+pendingTarget.slice(7))}pendingTarget="";}
+ prev.apply(this,arguments);draw();wasMe=tab==='me';
+};
+document.addEventListener('toggle',e=>{const n=e.target.dataset?.p31group;if(n)e.target.open?opened.add(n):opened.delete(n)},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-p31]');if(!b)return;const a=b.dataset.p31;try{if(a==='studio'||a==='home'){view=a;render();scrollTo(0,0);return}if(a==='more'){opened.add('Routines & rituals');const d=document.querySelector('[data-p31group="Routines & rituals"]');if(d){d.open=true;d.scrollIntoView({block:'start'})}return}if(a==='todo'){D.todoModal=true;render();return}if(a==='surprise'){const v=document.getElementById('p31writing').value;challenge++;render();document.getElementById('p31writing').value=v;return}if(a==='creation'){const v=document.getElementById('p31writing').value.trim();if(!v)return;if(D.me2.arch.some(x=>x.title===pick()&&x.date===day()&&x.desc===v)){alert('This creation is already saved.');return}const item={id:uid(),title:pick(),type:'Creative writing',date:day(),desc:v,img:'',pts:0};D.me2.arch.push(item);try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){D.me2.arch.pop();alert('Could not save your creation. Your text is still here.');return}document.getElementById('p31writing').value='';drafts.delete('p31writing');render();return}if(a.startsWith('schedule')){const i=+a.slice(8),d=document.getElementById('p31date'+i).value;if(!d)return;const t=lessons[i][0]+' · '+lessons[i][1]+' min';if(!(D.todo||[]).some(x=>x.t===t&&x.d===d)){const n=D.todo.length;A.todoAdd(null,{t,d,tm:''});if(D.todo.length>n)D.todo[D.todo.length-1].lesson=i;save()}render();return}if(!state)throw Error('Cannot read Phase 3.1 storage');if(a==='fav'){state.fav=state.fav||[];state.fav=state.fav.includes(index())?state.fav.filter(i=>i!==index()):state.fav.concat(index())}if(a.startsWith('routine')){const i=+a.slice(7);state.favorites=state.favorites||[];state.favorites=state.favorites.includes(i)?state.favorites.filter(x=>x!==i):state.favorites.concat(i)}if(a.startsWith('note')){const i=+a.slice(4);state.notes=state.notes||{};state.notes[i]=document.getElementById('p31note'+i).value}store();render()}catch(err){alert(err.message)}});
+const css=document.createElement('style');css.textContent='#p31 textarea,.p31group textarea{width:100%;box-sizing:border-box} .p31group>summary{cursor:pointer;font-size:1.2rem;color:var(--pink);padding:8px 0} .p31group>.card{margin:12px 0} #m [hidden]{display:none!important}';document.head.append(css);render();
+})();
+</script>
+
+<style>
+/* Only new layout components are styled here. Original typography, theme, animations,
+   surfaces and embedded tracker styles remain intact. */
+:root{--hub-gold:#f3c9a8}
+#m{min-width:0}
+.hub-section{border-color:color-mix(in srgb,var(--hub-gold) 36%,var(--line));overflow-wrap:anywhere}
+.hub-section h2{margin-bottom:12px}
+.hub-agenda-row{display:grid;grid-template-columns:94px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 75%,transparent)}
+.hub-agenda-row:last-child{border:0}
+.hub-date{color:var(--hub-gold);font-size:12px}
+[data-theme=light] .hub-date{color:#8b5146}
+.hub-date.hub-late{color:var(--pink)}
+.hub-date small,.hub-agenda-text small,.hub-task-date{display:block;color:var(--soft);font-size:11.5px;margin-top:2px}
+.hub-agenda-text{min-width:0;overflow-wrap:anywhere}
+.hub-agenda-text b{font-size:14px}
+.hub-link{white-space:nowrap;padding:6px 10px!important;box-shadow:none!important}
+.hub-link span{color:var(--hub-gold)}
+.hub-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.hub-fin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.hub-fin-grid>div{padding:10px 0;border-bottom:1px solid var(--line)}
+.hub-fin-grid small{display:block;color:var(--soft);font-size:12px}
+.hub-fin-grid b{display:block;font-size:clamp(16px,3vw,24px);overflow-wrap:anywhere;color:var(--ink)}
+.hub-fin-grid b small{display:inline;font-size:11px}
+.hub-smallheading{color:var(--pink);font-size:14px;margin:16px 0 6px}
+.hub-smallheading small{color:var(--soft);font-weight:400}
+.hub-inline{border-top:1px solid var(--line);padding-top:8px;margin-top:10px}
+.hub-inline>summary,.hub-fold>summary,.p31group>summary,.me-bloom-details>summary,.me-lesson>summary{cursor:pointer;color:var(--pink);padding:8px 0}
+.hub-fold>summary,.p31group>summary{font-weight:700;font-size:1.08em}
+.hub-fold>.card,.p31group>.card{box-shadow:none!important;margin:12px 0}
+.hub-task-row{flex-wrap:wrap}
+.hub-task-row .g{min-width:110px}
+.hub-task-form .frm{margin-bottom:8px}
+.hub-edit{padding:8px;border:1px solid var(--line);border-radius:12px}
+#me-welcome{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch}
+#me-welcome>.card{margin:0}
+#me-welcome>.bg-card{align-self:stretch}
+.me-intro{display:flex;flex-direction:column;justify-content:center;padding:20px!important}
+.me-intro h2{margin:5px 0 14px}
+.me-intro>p:first-child{margin:0}
+.me-wisdom{border-left:2px solid var(--hub-gold);padding-left:14px}
+.me-wisdom .eyebrow{font-size:10px}
+.me-wisdom .me-quote{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(21px,3vw,29px);line-height:1.17;margin:9px 0}
+.me-wisdom details{margin-top:10px}
+.me-today{margin-top:16px;border-top:1px solid var(--line);padding-top:8px}
+.me-today h3{margin:8px 0 0;color:var(--pink)}
+.me-today p{margin:6px 0 10px}
+.me-today-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.me-today-grid>.card{margin-bottom:0}
+.me-studio-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.me-studio-entry h2,.me-studio-entry p{margin:0}
+.me-library{margin-top:16px;border-top:1px solid var(--line);padding-top:8px}
+.me-lesson{border-bottom:1px solid var(--line);padding:5px 0}
+.me-lesson:last-child{border-bottom:0}
+.me-bloom-details{font-size:12px;margin-top:10px}
+.me-bloom-details .m2bs{margin:8px 0}
+#me-studio-back{margin-bottom:12px}
+#m[data-hub-tab="bud"] #gx,#m[data-hub-tab="pdd"] #gx{margin-top:12px}
+.hub-section button:focus-visible,.hub-fold summary:focus-visible,.p31group summary:focus-visible,.me-lesson summary:focus-visible,#me-welcome button:focus-visible{outline:2px solid var(--hub-gold);outline-offset:3px}
+@media(max-width:880px){#me-welcome,.me-today-grid{grid-template-columns:1fr}.me-today-grid>.card{margin-top:8px}.me-intro{padding:16px!important}}
+@media(max-width:520px){.hub-agenda-row{grid-template-columns:65px minmax(0,1fr);gap:8px}.hub-agenda-row>.hub-link{grid-column:2;justify-self:start}.hub-fin-grid{gap:8px}.hub-task-form input,.hub-edit input{flex-basis:115px;max-width:100%}.me-studio-entry{align-items:flex-start}}
+
+</style>
+<script>
+/* Read-only projections. Main records stay in their existing storage keys.
+   Budget schedule/calculation functions are copied verbatim from the embedded Budget engine at build time. */
+function hubBudget(raw, parcels, t, through) {
+  const DEF={f:"14",a:"",set:false,pay:0};
+  const B=Object.assign({inc:[],fix:[],vr:[],debts:[],paid:{},need:[],acc:[],ef:{goal:0,dep:[]},cfg:{...DEF}},raw);
+  B.cfg=Object.assign({...DEF},raw.cfg||{});
+  const today=()=>t;
+  const d2n=s=>{const[y,m,d]=s.split("-").map(Number);return Date.UTC(y,m-1,d)/864e5};
+const n2d=n=>new Date(n*864e5).toISOString().slice(0,10);
+if(!B.cfg.a){const t=d2n(today());B.cfg.a=n2d(t-((new Date(t*864e5).getUTCDay()+2)%7))}
+const php=n=>(n<0?"-":"")+"₱"+Math.abs(n).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const lastDay=(y,m)=>new Date(Date.UTC(y,m,0)).getUTCDate();
+function per(ds){
+ const f=B.cfg.f;
+ if(f==="14"||f==="7"){const N=+f,a=d2n(B.cfg.a),s=a+Math.floor((d2n(ds)-a)/N)*N;return{s:n2d(s),e:n2d(s+N-1)}}
+ const[y,m,d]=ds.split("-").map(Number),p=n=>String(n).padStart(2,"0"),ym=y+"-"+p(m)+"-";
+ if(f==="semi")return d<=15?{s:ym+"01",e:ym+"15"}:{s:ym+"16",e:ym+p(lastDay(y,m))};
+ return{s:ym+"01",e:ym+p(lastDay(y,m))}}
+let P=per(today());
+let R=P;const inP=d=>d>=R.s&&d<=R.e;
+const nb=k=>per(k>0?n2d(d2n(P.e)+1):n2d(d2n(P.s)-1));
+function paydays(){
+ const f=B.cfg.f,o=[];
+ if(f==="14"||f==="7"){const N=+f,a=d2n(B.cfg.a);for(let n=a+Math.ceil((d2n(R.s)-a)/N)*N;n<=d2n(R.e);n+=N)o.push(n2d(n))}
+ else for(let n=d2n(R.s);n<=d2n(R.e);n++){const dy=new Date(n*864e5).getUTCDate();if(f==="semi"?(dy===1||dy===16):dy===1)o.push(n2d(n))}
+ return o}
+function dues(f){
+ if(f.mode==="every")return paydays();
+ const o=[];for(let n=d2n(R.s);n<=d2n(R.e);n++){const dt=new Date(n*864e5);if(dt.getUTCDate()===Math.min(f.d,lastDay(dt.getUTCFullYear(),dt.getUTCMonth()+1)))o.push(n2d(n))}
+ return o}
+const dueIn=f=>dues(f)[0]||null;
+const pk=f=>f.id+"|"+P.s;
+const bal=x=>Math.max(0,x.start-sum(x.pay.map(y=>y.a)));
+const SCH={monthly:"Monthly",semi:"Twice a month (15th & 30th)",payroll:"Auto-deducted from payroll",past:"🕰️ Past due"};
+function occ(x){
+ const s=x.sched||"monthly";
+ if(s==="payroll")return paydays();
+ if(s==="past")return x.min>0?paydays():[];
+ const o=[];
+ for(let n=d2n(R.s);n<=d2n(R.e);n++){const dt=new Date(n*864e5),dy=dt.getUTCDate(),L=lastDay(dt.getUTCFullYear(),dt.getUTCMonth()+1);
+  if(s==="semi"?(dy===15||dy===Math.min(30,L)):dy===Math.min(x.due||1,L))o.push(n2d(n))}
+ return o}
+const owed=x=>{const p=sum(x.pay.filter(y=>inP(y.d)&&!y.auto).map(y=>y.a));return x.sched==="payroll"?0:Math.min(bal(x),Math.max(0,x.min*occ(x).length-p))};
+function calc(){
+ const rec=sum(B.inc.filter(i=>i.got&&inP(i.d)).map(i=>i.a)),exp=sum(B.inc.filter(i=>!i.got&&inP(i.d)).map(i=>i.a));
+ const fix=sum(B.fix.map(f=>f.a*dues(f).length)),vr=sum(B.vr.filter(v=>inP(v.d)).map(v=>v.a)),ef=sum(B.ef.dep.filter(e=>inP(e.d)).map(e=>e.a));
+ let dp=0,rem=0;
+ B.debts.forEach(x=>{dp+=sum(x.pay.filter(y=>inP(y.d)&&!y.auto).map(y=>y.a));rem+=owed(x)});
+ const pd=sum(pdTot().map(x=>x.a)),gs=sum((B.goals||[]).flatMap(g=>g.dep||[]).filter(e=>inP(e.d)).map(e=>e.a));return{rec,exp,fix,vr,dp,rem,ef,pd,gs,left:rec-fix-vr-dp-rem-ef-pd-gs}}
+
+const PD=()=>({r:+parcels.rate||0,o:(parcels.orders||[]).filter(o=>o.od)});
+const pdTot=()=>{const p=PD();return p.o.filter(o=>inP(o.od)).map(o=>({o,a:o.price*o.qty*p.r}))};
+
+  const result={period:{...P},cash:calc(),savings:B.ef.dep.reduce((s,e)=>s+(+e.a||0),0),
+    savingsTarget:+B.ef.goal||0,goalSavings:(B.goals||[]).flatMap(g=>g.dep||[]).reduce((s,e)=>s+(+e.a||0),0),
+    debt:B.debts.reduce((s,x)=>s+bal(x),0),records:[]};
+  // Budget's "paid" flag is per cutoff, not per individual occurrence.
+  // A debt's remaining planned payment is likewise a cutoff amount, never multiplied per occurrence.
+  let cur=P, guard=0;
+  while(cur.s<=through&&guard++<6){
+    R=P=cur;
+    B.fix.forEach((f,i)=>{
+      if(B.paid[pk(f)])return;
+      const days=dues(f).filter(d=>d<=through);
+      days.forEach(d=>result.records.push({source:"bud",id:"bill:"+(f.id||i)+":"+d,date:d,label:f.name,detail:"Bill · "+php(f.a)+(f.mode==="every"?" · set aside on payday":""),target:"budget"}));
+    });
+    B.debts.forEach((x,i)=>{
+      const o=occ(x),v=owed(x);
+      if(o.length&&o[0]<=through&&v>0){
+        result.records.push({source:"bud",id:"debt:"+(x.id||i)+":"+P.s,date:o[0],label:x.name,detail:"Debt · "+php(v)+" remaining in "+(P.s<=t&&P.e>=t?"this cutoff":"cutoff "+P.s)+(o.length>1?" · "+o.join(", "):""),target:"budget"});
+      }
+    });
+    cur=per(n2d(d2n(cur.e)+1));
+  }
+  return result;
+}
+function hubAgenda({D,B,P,S,t,through,addD,addBiz,wdOf,cleanNext,cleanDue,cleanDone,meDue,meDone,exerciseDone,isLow,stockWhy,php}){
+  const result=[], seen=new Set(), valid=d=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d+"T12:00:00Z"))&&new Date(d+"T12:00:00Z").toISOString().slice(0,10)===d;
+  const push=(source,id,date,label,detail,target="",priority="",end="")=>{
+    if(!valid(date)||date>through||seen.has(source+":"+id))return;
+    seen.add(source+":"+id);result.push({source,id,date,label:String(label||"Untitled"),detail:String(detail||""),target,priority,end});
+  };
+  const each=(a,fn)=>(Array.isArray(a)?a:[]).forEach(fn);
+  const nextDay=(pred)=>{for(let i=0;i<=7;i++){const d=addD(t,i);if(d<=through&&pred(d))return d}return ""};
+  each(D.todo,(x,i)=>{if(!x.x)push("gym","todo:"+(x.id||i),x.d,x.t,x.tm?"Task · "+x.tm:"Task","task",x.priority||"")});
+  each(D.clean,(x,i)=>{
+    let d=cleanNext(x);
+    if(!valid(d))d="";
+    const first=nextDay(k=>cleanDue(x,k)&&!cleanDone(x,k));
+    if(valid(x.date)&&x.date<=through&&!cleanDone(x,x.date)&&(!x.l||x.l<x.date)&&(!d||x.date<d))d=x.date;
+    // Explicit scheduled days and the original recurrence/overdue logic can overlap; one row per task.
+    if(first&&(!d||first<d))d=first;
+    if(d===t&&cleanDone(x,t))d=nextDay(k=>k>t&&cleanDue(x,k)&&!cleanDone(x,k));
+    if(d&&(!cleanDone(x,d)))push("clean","clean:"+(x.id||i),d,x.n,[x.c,x.mins?x.mins+" min":""].filter(Boolean).join(" · "),"clean");
+  });
+  each(D.gym,(x,i)=>{const d=nextDay(k=>wdOf(k)===x.day&&!exerciseDone(k,x));if(d)push("gym","gym:"+(x.id||i),d,x.n,"Workout · "+x.s+" sets","exercise")});
+  each(D.meTasks,(x,i)=>{const d=nextDay(k=>meDue(x,k)&&!meDone(x,k));if(d)push("me","ritual:"+(x.id||i),d,x.n,"Ritual","ritual")});
+  each(D.just,(x,i)=>{if(!x.x&&valid(x.d))push("me","just:"+(x.id||i),x.d,x.n,"Personal plan","journal")});
+  each(S.acts,(x,i)=>{if(!x.done)push("me","studio:"+(x.id||i),x.date,x.n,[x.cat,x.time,x.min?x.min+" min":""].filter(Boolean).join(" · "),"studio")});
+  each(D.chiR,(x,i)=>push("chi","reminder:"+(x.id||i),x.d,x.n,x.tm?"Care reminder · "+x.tm:"Care reminder","chi"));
+  for(const type of ["vacc","meds"])each((D.chiX||{})[type],(x,i)=>{
+    if(valid(x.d)&&Number.isFinite(+x.ev)&&+x.ev>0&&+x.ev<100000)push("chi",type+":"+(x.id||i),addD(x.d,+x.ev),x.n,type==="vacc"?"Vaccination reminder":"Medication reminder","health");
+  });
+  each(D.stock,(x,i)=>{
+    const planned=valid(x.buyDate)?x.buyDate:"", warnings=stockWhy(x)||[];
+    if(warnings.length||isLow(x)||planned&&planned<=through){
+      const d=(isLow(x)||warnings.some(w=>!/^Planned/.test(w[0])))?t:planned;
+      if(d)push("stock","stock:"+(x.id||i),d,x.n,warnings.map(w=>w[0]).join(" · ")||"Planned restock","stock");
+    }
+  });
+  // A consolidated parcel's shared arrival estimate is shown once, with the member names.
+  const groups=new Map();
+  each(P.orders,(o,i)=>{
+    if(+o.step>=20||!valid(o.disp))return;
+    const id=o.gid?"group:"+o.gid:"order:"+i;
+    const row=groups.get(id)||{names:[],disp:o.disp,step:o.step};
+    row.names.push(o.name);if(o.disp<row.disp)row.disp=o.disp;groups.set(id,row);
+  });
+  for(const [id,o] of groups){
+    const a=addBiz(o.disp,21),z=addBiz(o.disp,24);
+    push("pdd",id,a,o.names.join(" · "),t>z?"Past estimated arrival window":"Estimated delivery window","pdd","",z);
+  }
+  let budget=null,budgetError=false;
+  try{budget=hubBudget(B,P,t,through);for(const r of budget.records)push(r.source,r.id,r.date,r.label,r.detail,r.target)}catch(e){budgetError=true}
+  return {items:result.sort((a,b)=>a.date.localeCompare(b.date)||(b.priority==="High")-(a.priority==="High")||a.source.localeCompare(b.source)||a.label.localeCompare(b.label)),budget,budgetError};
+}
+
+/* Unified presentation and navigation. No new independent financial, appointment or stock records. */
+(function(){
+const sourceNames={gym:"Activity",clean:"Cleaning",bud:"Budget",stock:"Stocks",chi:"Chi",pdd:"PDD",me:"Me"};
+const panels=new Set();let todoEditing=null, active="";const arr=x=>Array.isArray(x)?x:[];
+const dateText=d=>new Date(d+"T12:00").toLocaleDateString("en-PH",{month:"short",day:"numeric",weekday:"short"});
+const nameOf=c=>(c.dataset.m2t||c.querySelector("h2,h3,summary,.eyebrow")?.textContent||"").trim();
+const dest=(k,target,label)=>'<button type="button" class="ghost hub-link" data-hub-go="'+k+'" data-hub-target="'+esc(target||"")+'">'+esc(label||sourceNames[k]||"Open")+' <span aria-hidden="true">›</span></button>';
+const section=(title,body,cls="")=>{const x=document.createElement("section");x.className="card hub-section "+cls;x.innerHTML='<h2>'+esc(title)+'</h2>'+body;return x};
+function folded(name,nodes,scope=tab){
+  if(!nodes.length)return null;
+  const d=document.createElement("details"),h=document.createElement("summary");d.className="card hub-fold";d.dataset.hubFold=scope+":"+name;d.open=panels.has(d.dataset.hubFold);h.textContent=name;d.append(h,...nodes);return d;
+}
+function foldInto(m,name,nodes,scope=tab){const d=folded(name,nodes,scope);if(d)m.append(d);return d}
+function flatten(m){return [...m.children].flatMap(c=>c.matches(".grp")?[...c.children].filter(n=>n.tagName!=="SUMMARY"):[c])}
+function readModel(){
+  const t=today(),P=rd("pddTracker"),B=rd("budgetBuddy"),S=rd("lhStudio");
+  return {t,P,B,S,...hubAgenda({D,B,P,S,t,through:addD(t,7),addD,addBiz,wdOf,cleanNext:cnNext,cleanDue:isCleanDueOn,cleanDone:isCleanDoneOn,meDue:isMeDueOn,meDone:isMeDoneOn,exerciseDone:(d,x)=>gsN(d,x)>=Number(x.s),isLow,stockWhy:sxWhy,php})};
+}
+function rows(items,t,limit=8){
+  const html=x=>'<div class="hub-agenda-row"><div class="hub-date '+(x.end?x.end<t?"hub-late":"":x.date<t?"hub-late":"")+'"><b>'+esc(x.date===t?"Today":dateText(x.date))+'</b>'+(x.end?'<small>– '+esc(dateText(x.end))+'</small>':'')+'</div><div class="hub-agenda-text"><b>'+esc(x.label)+'</b><small>'+esc(x.detail)+(x.priority==="High"?' · High priority':'')+'</small></div>'+dest(x.source,x.target==="studio"?"studio:"+x.date+":"+encodeURIComponent(x.id.slice(7)):x.target)+'</div>';
+  if(!items.length)return '<p class="soft">Nothing scheduled here.</p>';
+  return items.slice(0,limit).map(html).join("")+(items.length>limit?'<details class="hub-inline"><summary>View '+(items.length-limit)+' more</summary>'+items.slice(limit).map(html).join("")+'</details>':"");
+}
+function budgetCard(model){
+  const f=model.budget;
+  if(model.budgetError||!f)return section("Money at a glance",'<p class="soft">Budget data could not be read. Open Budget to check your records.</p>'+dest("bud","budget"));
+  const has=Object.keys(model.B).length>0;
+  const values=has?'<div class="hub-fin-grid"><div><small>Left to spend · '+esc(dateText(f.period.e))+'</small><b>'+php(f.cash.left)+'</b></div><div><small>Debt remaining</small><b>'+php(f.debt)+'</b></div><div><small>Emergency fund</small><b>'+php(f.savings)+(f.savingsTarget?' <small> / '+php(f.savingsTarget)+'</small>':'')+'</b></div><div><small>Saved toward goals</small><b>'+php(f.goalSavings)+'</b></div></div>':'<p class="soft">Open Budget to start tracking your money.</p>';
+  return section("Money at a glance",values+'<div class="hub-actions">'+dest("bud","budget","Open Budget")+'</div>');
+}
+function activityTasks(t){
+ const todo=arr(D.todo), ordered=todo.slice().sort((a,b)=>String(a.d||"").localeCompare(String(b.d||""))||(b.priority==="High")-(a.priority==="High")||(a.tm||"99").localeCompare(b.tm||"99"));
+ const row=x=>{
+   const lesson=typeof window.hubLessonLookup==="function"?window.hubLessonLookup(x):null;
+   if(todoEditing===x.id)return '<div class="hub-edit frm"><input data-k="t" placeholder="Task" value="'+esc(x.t)+'"><input data-k="d" type="date" value="'+esc(x.d)+'"><input data-k="tm" type="time" value="'+esc(x.tm||"")+'"><select data-k="priority" aria-label="Priority"><option'+(x.priority!=="High"?" selected":"")+'>Normal</option><option'+(x.priority==="High"?" selected":"")+'>High</option></select><button data-a="hubTodoSave" data-i="'+esc(x.id)+'" data-form>Save</button><button class="ghost" data-a="hubTodoCancel">Cancel</button></div>';
+   return '<div class="row hub-task-row"><button class="chip '+(x.x?"on":"")+'" aria-label="'+(x.x?"Reopen":"Complete")+'" data-a="todoT" data-i="'+esc(x.id)+'">✓</button><span class="g '+(x.x?"done":"")+'"><b>'+esc(x.t)+'</b><small class="hub-task-date">'+esc(dateText(x.d))+(x.tm?' · '+esc(fmt(x.tm)):'')+(x.priority==="High"?' · High priority':'')+'</small></span>'+(lesson!=null?dest("me","lesson:"+lesson,"Session"):"")+'<button class="ghost" data-a="hubTodoEdit" data-i="'+esc(x.id)+'">Edit</button><button class="x" aria-label="Delete task" data-a="hubTodoDelete" data-i="'+esc(x.id)+'">×</button></div>';
+ };
+ const group=(label,items,empty)=>'<h3 class="hub-smallheading">'+label+' <small>'+items.length+'</small></h3>'+(items.length?items.map(row).join(""):'<p class="soft">'+empty+'</p>');
+ return section("My tasks",'<div class="hub-task-form">'+form("todoAdd",[["t","New task"],["d","Date","date"],["tm","Time","time"],["priority","Priority","sel",["Normal","High"]]])+'</div>'+
+ group("Overdue & today",ordered.filter(x=>!x.x&&x.d<=t),"All caught up.")+
+ '<details class="hub-inline" '+(ordered.some(x=>!x.x&&x.d>t)?"open":"")+'><summary>Upcoming tasks</summary>'+ordered.filter(x=>!x.x&&x.d>t).map(row).join("")+(!ordered.some(x=>!x.x&&x.d>t)?'<p class="soft">No upcoming tasks.</p>':'')+'</details>'+
+ '<details class="hub-inline" '+(todoEditing&&ordered.some(x=>x.x&&x.id===todoEditing)?"open":"")+'><summary>Completed tasks · '+ordered.filter(x=>x.x).length+'</summary>'+ordered.filter(x=>x.x).reverse().map(row).join("")+(!ordered.some(x=>x.x)?'<p class="soft">No completed tasks yet.</p>':'')+'</details>',"hub-tasks");
+}
+const baseTodoAdd=A.todoAdd;
+A.todoAdd=function(i,v){const length=D.todo.length;baseTodoAdd.apply(this,arguments);if(D.todo.length>length&&v.priority==="High")D.todo[D.todo.length-1].priority="High"};
+A.hubTodoEdit=i=>{todoEditing=i};
+A.hubTodoCancel=()=>{todoEditing=null};
+A.hubTodoSave=(i,v)=>{const x=D.todo.find(z=>z.id===i);if(!x)return;if(!String(v.t||"").trim()||!v.d){alert("Enter a task and a date.");return}Object.assign(x,{t:v.t.trim(),d:v.d,tm:v.tm||"",priority:v.priority==="High"?"High":"Normal"});todoEditing=null};
+A.hubTodoDelete=i=>{if(confirm("Delete this task?"))A.todoDel(i)};
+function masterCalendar(){
+  const wrap=document.createElement("div");
+  wrap.innerHTML=miniCal("over","Life calendar","Dates and activity history across your modules.",
+    (k,d)=>'<span>'+d+'</span><small style="display:flex;gap:2px;justify-content:center">'+dayActivity(k).slice(0,4).map(x=>'<u style="background:'+x.c+'"></u>').join("")+'</small>',
+    sel=>'<b>'+esc(dateText(sel))+'</b> '+(sel!==today()?'<button class="ghost" data-a="mtoday">Today</button>':'')+dayActivity(sel).map(x=>'<div class="ev" style="--c:'+x.c+'"><span class="g">'+esc(x.t)+'</span></div>').join("")+(!dayActivity(sel).length?'<p class="soft">No records for this date.</p>':''));
+  return wrap.firstElementChild;
+}
+// Calendar still uses native history events; append Studio appointments, with the same primary records.
+const oldDayActivity=dayActivity;
+dayActivity=function(k){
+  const events=oldDayActivity(k),studio=rd("lhStudio"),B=rd("budgetBuddy");
+  arr(studio.acts).filter(x=>x.date===k&&!x.done).forEach(x=>events.push({c:"#f3c9a8",t:"Studio: "+x.n}));
+  arr(studio.hist).filter(x=>x.date===k).forEach(x=>events.push({c:"#f3c9a8",t:"Studio completed: "+x.n}));
+  // Scheduled reminders on the calendar correspond to Budget's actual cutoff rules and status.
+  try{const now=today(),projection=hubBudget(B,rd("pddTracker"),now,k<now?now:k);
+    for(let i=events.length-1;i>=0;i--)if(/^(🧾 Bill due:|🏦 Debt due:)/u.test(events[i].t))events.splice(i,1);
+    projection.records.filter(x=>x.date===k).forEach(x=>events.push({c:"#8fe3b0",t:x.label+" · "+x.detail}));
+    arr(B.debts).forEach(x=>arr(x.pay).filter(p=>p.d===k).forEach(p=>events.push({c:"#8fe3b0",t:"Debt payment: "+x.name+" · "+php(p.a)})));
+    arr((B.ef||{}).dep).filter(x=>x.d===k).forEach(x=>events.push({c:"#8fe3b0",t:"Emergency fund: "+php(x.a)}));
+    arr(B.goals).forEach(g=>arr(g.dep).filter(x=>x.d===k).forEach(x=>events.push({c:"#8fe3b0",t:"Goal: "+g.n+" · "+php(x.a)})));
+  }catch(e){}
+  if(k>=today()){
+    arr(D.meTasks).filter(x=>isMeDueOn(x,k)&&!isMeDoneOn(x,k)).forEach(x=>events.push({c:"#ff85ab",t:"Personal ritual: "+x.n}));
+    arr(D.just).filter(x=>!x.x&&x.d===k).forEach(x=>events.push({c:"#f3c9a8",t:"Personal plan: "+x.n}));
+    arr(D.clean).filter(x=>cnNext(x)===k&&!isCleanDueOn(x,k)&&!isCleanDoneOn(x,k)).forEach(x=>events.push({c:"#c9a7ff",t:"Cleaning scheduled: "+x.n}));
+    for(const type of ["vacc","meds"])arr((D.chiX||{})[type]).filter(x=>x.d&&+x.ev>0&&addD(x.d,+x.ev)===k).forEach(x=>events.push({c:"#ffd27f",t:"Chi care reminder: "+x.n}));
+  }
+  return events;
+};
+function overview(m,model){
+ const items=model.items, due=items.filter(x=>x.date<=model.t), upcoming=items.filter(x=>x.date>model.t), activeOrders=arr(model.P.orders).filter(o=>+o.step<20);
+ const old=flatten(m), preserved=old.filter(c=>c.matches(".tab-bk")||/backup code|my notes/i.test(nameOf(c))), rewards=old.filter(c=>c.matches(".lq,.love,.gp,.gs,.bg-card,.sx")||/achievement|charm case|surprise|life balance|today.s focus|recent tab updates/i.test(nameOf(c))&&!/today.s focus/i.test(nameOf(c))), suggestions=old.filter(c=>c.matches(".sug"));
+ const todayCard=section("What needs my attention today?",'<p class="soft">'+esc(dateText(model.t))+' · '+due.length+' items to review</p>'+rows(due,model.t,7)+"<div class='hub-actions'>"+dest("gym","task","Open Activity")+"</div>","hub-today");todayCard.querySelector("h2").insertAdjacentHTML("afterbegin",emoSpan("over","🌸")+" ");
+ m.replaceChildren(todayCard,budgetCard(model),section("Coming up",rows(upcoming,model.t,6)+(!activeOrders.length?"":'<div class="hub-actions"><span class="soft">'+activeOrders.length+' active PDD order'+(activeOrders.length===1?"":"s")+'</span>'+dest("pdd","pdd","Track orders")+'</div>')));
+ foldInto(m,"Reminders & suggestions",suggestions);
+ foldInto(m,"Milestones & recent activity",rewards);
+ m.append(...preserved);
+}
+function activity(m,model){
+ const old=flatten(m),extras=old.filter(c=>c.matches(".sug,.gp,.gs,.love,.lq")||/reward|coupon|streak|recent tab/i.test(nameOf(c))&&!c.matches(".bg-card")&&!c.querySelector("input,textarea"));
+ const rest=old.filter(c=>!extras.includes(c)&&!c.matches(".stats"));
+ const all=model.items.filter(x=>x.target!=="task");
+ m.replaceChildren(activityTasks(model.t),section("Linked schedule",'<p class="soft">Cleaning, care, payments, deliveries and development sessions. Open the original record to make changes.</p>'+rows(all.filter(x=>x.date<=model.t),model.t,10)+'<h3 class="hub-smallheading">Next 7 days</h3>'+rows(all.filter(x=>x.date>model.t),model.t,10)),masterCalendar(),...rest);
+ foldInto(m,"Reminders & rewards",extras);
+}
+function reorganize(m,model){
+ const old=flatten(m);let top=[],groups=[],remaining=old.slice();
+ const take=(re,cls="")=>{const a=remaining.filter(c=>!c.matches(".tab-bk")&&(re.test(nameOf(c))||cls&&c.matches(cls)));remaining=remaining.filter(c=>!a.includes(c));return a};
+ if(tab==="clean"){
+   top=take(/shine crystal|Today.s cleaning/i,".bg-card");
+   groups=[["Schedules & rooms",take(/Cleaning schedule|Cleaning days|Cleaning Calendar/i)],["Reset & timers",take(/reset|tidy timer/i)],["Progress & history",take(/week at a glance|overdue for a clean|streak|sparkle score|cleaning hero|glance/i)]];
+ }else if(tab==="stock"){
+   top=take(/abundance jar|Replenish soon|Stocks at home/i,".bg-card");
+   groups=[["Shopping & restock plans",take(/restock now|shopping list|shopping run|Restock & Shopping Calendar|Check before you buy|planned restock|restock records/i)],["Quantities, expiry & history",take(/quantity, minimum|Use it first|pantry health/i)]];
+ }else if(tab==="chi"){
+   top=take(/cozy den|^[^\p{L}]*Chi$|Replenish & due soon/iu,".bg-card");
+   groups=[["Health & care history",take(/Health records|timeline|Care Calendar/i)],["Expenses & memories",take(/Chi expenses|Chi.s corner/i)],["Meal & water counters, play",take(/Meals & water today|Chi today|adventure of the day/i)]];
+ }
+ const summaries=remaining.filter(c=>c.matches(".stats,.sug,.gp,.gs,.love,.lq")||/reward|coupon/i.test(nameOf(c)));
+ remaining=remaining.filter(c=>!summaries.includes(c));
+ m.replaceChildren(...top);
+ // Non-financial cross-links. These are read-only, never automatic expense or purchase postings.
+ if(tab==="stock"){
+   const norm=s=>String(s||"").trim().toLowerCase();
+   const matches=arr(model.P.orders).filter(o=>D.stock.some(x=>norm(x.n)===norm(o.name)));
+   const expenses=arr(model.B.vr).filter(v=>["home","food","room","skin"].includes(v.cat)&&String(v.d).slice(0,7)===model.t.slice(0,7));
+   const card=section("Purchases & spending",'<p class="soft">PDD orders matching saved item names; inventory levels are unchanged until you restock.</p>'+
+     (matches.length?matches.map(o=>'<div class="row"><span class="g">'+esc(o.name)+'</span><span class="soft">'+(+o.step>=20?"Received":"On order")+'</span></div>').join(""):'<p class="soft">No matching parcel names.</p>')+
+     '<div class="row"><span class="g">Budget home, food, room & skincare spending this month</span><b>'+php(expenses.reduce((s,v)=>s+(+v.a||0),0))+'</b></div><div class="hub-actions">'+dest("pdd","pdd")+dest("bud","budget")+'</div>');
+   groups.push(["Connected purchases",[card]]);
+ }
+ if(tab==="chi"){
+   const stocks=D.stock.filter(s=>/\b(?:chi|dog|pet|pets)\b/i.test(s.c||""));
+   const exp=arr(model.B.vr).filter(v=>v.cat==="dog"&&String(v.d).startsWith(model.t.slice(0,7)));
+   const c=section("Chi’s supplies & recorded spending",(stocks.length?stocks.map(s=>'<div class="row"><span class="g">'+esc(s.n)+'</span><span>'+esc(s.num?s.q:stl(s.st))+'</span></div>').join(""):'<p class="soft">No pet supplies in Stocks yet.</p>')+
+      '<div class="row"><span class="g">Dog spending recorded in Budget this month</span><b>'+php(exp.reduce((s,x)=>s+(+x.a||0),0))+'</b></div><div class="hub-actions">'+dest("stock","stock","Supplies")+dest("bud","budget")+'</div><p class="soft">Chi care expense records remain separate; no transactions are copied into Budget.</p>');
+   groups.push(["Supplies & Budget",[c]]);
+ }
+ for(const [label,nodes] of groups)foldInto(m,label,nodes);
+ // Preserve unmatched controls (including any future or backup features).
+ m.append(...remaining);
+ foldInto(m,"Reminders & rewards",summaries);
+}
+function trackers(m,model){
+  const fr=m.querySelector("#fr");if(fr)fr.title=tab==="bud"?"Budget tracker":"PDD parcel tracker";
+  // Do not detach/re-parent the iframe: doing so would reload the embedded app.
+  if(tab==="pdd"){
+    const due=model.items.filter(x=>x.source==="pdd");
+    const c=section("Delivery & purchase overview",rows(due,model.t,4)+'<div class="hub-actions">'+dest("bud","budget","Budget")+dest("stock","stock","Stocks")+'</div><p class="soft">PDD purchase totals are included automatically in Budget. Receiving a parcel does not automatically change your inventory.</p>');
+    m.prepend(c);
+  }else{
+    const c=section("Connected finances",'<p class="soft">Parcel purchases are included automatically by the existing Budget calculation. Pet and household expenses should be entered only once in Budget.</p><div class="hub-actions">'+dest("pdd","pdd")+dest("stock","stock")+dest("chi","chi")+'</div>');
+    m.prepend(c);
+  }
+  const gx=m.querySelector("#gx");if(gx&&fr){m.append(gx)}
+  // Keep tracker header/coach, but remove its redundant outer read-only metrics when the actual tracker is visible.
+  if(fr)m.querySelector(":scope>.stats")?.remove();
+}
+function polish(){
+ const m=document.getElementById("m");if(!m)return;m.dataset.hubTab=tab;
+ document.querySelectorAll("#nv [data-t]").forEach(b=>{if(b.dataset.t===tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+ if(tab==="me")return;
+ const model=readModel();
+ if(tab==="over")overview(m,model);
+ else if(tab==="gym")activity(m,model);
+ else if(["clean","stock","chi"].includes(tab))reorganize(m,model);
+ else if(["bud","pdd"].includes(tab))trackers(m,model);
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-hub-go]");if(!b)return;const k=b.dataset.hubGo,target=b.dataset.hubTarget;
+ if(!T[k])return;tab=k;if(k==="bud")BT="trk";
+ if(k==="me"&&typeof window.hubMeView==="function"){
+   if(target.startsWith("studio:")&&typeof window.hubStudioNavigate==="function")window.hubStudioNavigate(target.split(":")[1]);
+   window.hubMeView(target.startsWith("studio")?"studio":"home",target);
+ }
+ render();
+ if(target==="task"){document.querySelector(".hub-tasks")?.scrollIntoView({block:"start"});return}
+ if(target==="budget"||target==="pdd")document.getElementById("fr")?.scrollIntoView({block:"start"});
+ else if(target.startsWith("studio:")){
+   const id=decodeURIComponent(target.split(":").slice(2).join(":")),el=[...document.querySelectorAll('#st [data-s="edit"]')].find(x=>x.dataset.id==="acts:"+id);
+   (el?.closest(".row")||document.getElementById("st"))?.scrollIntoView({block:"start"});
+ }else if(target==="journal"||target==="ritual"){
+   const name=target==="journal"?"Journal & Memories":"Routines & rituals";
+   [...document.querySelectorAll(".p31group")].find(x=>x.dataset.p31group===name)?.scrollIntoView({block:"start"});
+ }else if(target.startsWith("lesson:")){document.querySelector('[data-me-lesson="'+target.slice(7)+'"]')?.scrollIntoView({block:"start"})}
+ else if(target==="clean"||target==="stock"||target==="chi"||target==="health"||target==="exercise"){
+   const words={clean:/Cleaning schedule/,stock:/Stocks at home|Replenish soon/,chi:/^[^\p{L}]*Chi$/u,health:/Replenish & due soon|Health records/,exercise:/Today.s activity|My own exercise/}[target];
+   const el=[...document.querySelectorAll("#m .card,#m details")].find(c=>words.test(nameOf(c)));if(el){for(let p=el;p&&p.id!=="m";p=p.parentElement)if(p.tagName==="DETAILS")p.open=true;el.scrollIntoView({block:"start"})}
+ }else window.scrollTo(0,0);
+});
+document.addEventListener("toggle",e=>{const k=e.target.dataset?.hubFold;if(k)e.target.open?panels.add(k):panels.delete(k)},true);
+const originalSugOn=A.sugOn;A.sugOn=function(){
+ originalSugOn.apply(this,arguments);
+ const name=tab==="over"?"Reminders & suggestions":"Reminders & rewards";
+ panels.add(tab+":"+name);
+ document.querySelectorAll("#m details[data-hub-fold]").forEach(d=>{if(d.dataset.hubFold===tab+":"+name)d.open=true});
+ if(tab==="me"){const d=[...document.querySelectorAll("#m details[data-p31group]")].find(x=>x.dataset.p31group==="More personal sections");if(d)d.open=true}
+};
+document.addEventListener("click",e=>{
+ if(tab==="gym"&&e.target.closest("#todoHdrBtn")){e.stopPropagation();document.querySelector(".hub-tasks")?.scrollIntoView({block:"start"})}
+},true);
+const last=render;render=function(){
+ document.querySelectorAll("#m details[data-hub-fold]").forEach(d=>d.open?panels.add(d.dataset.hubFold):panels.delete(d.dataset.hubFold));
+ if(tab!==active){todoEditing=null;active=tab}
+ if(tab==="gym")D.todoModal=false;
+ last.apply(this,arguments);try{polish()}catch(e){console.error("Hub layout",e)}
+};
 render();
 })();
 
