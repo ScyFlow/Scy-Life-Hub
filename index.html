@@ -2406,6 +2406,13 @@ button.ghost,.tab{box-shadow:none!important;border:1px solid var(--line)!importa
 .fold .fold{margin:10px 0!important}.fold .box:not(.fold){border:0!important;background:none!important;padding:4px 0!important;margin:0!important}#desk #fill>h2,#desk #qu>h2,#desk #con>h2{display:none}
 .item{border-top:1px solid var(--line);padding:12px 0}.ck{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:13px}.ck input{width:auto!important}
 .fold input:not([type=checkbox]){width:100%;margin:5px 0}.item button{margin:6px 8px 0 0}.big{font:600 22px 'Cormorant Garamond',serif;text-align:center;color:#e3cdb0}
+.sw{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}.warn{color:#d29aa0;font-style:italic}
+.order,.order *:not(svg){font-family:'Cormorant Garamond',Georgia,serif!important;font-variant-numeric:lining-nums}.order{font-size:17px!important}.order h3{font-size:24px!important;letter-spacing:.3px}.order button,.order input,.order select{font-size:16px!important}.item>b{font:600 20px 'Cormorant Garamond',serif}
+.order{font-size:14.5px!important}.order h3{font-size:17px!important}.order button,.order input,.order select{font-size:13px!important}.item>b{font-size:17px!important}.fold>summary{font-size:17px!important}h2{font-size:17px!important}.big{font-size:18px!important}
+.ck{justify-content:center;border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;font-size:12.5px!important;color:var(--soft);transition:.2s}.ck input{position:absolute;opacity:0;width:1px!important}
+.ck:has(input:checked){border-color:#c9ad8b;color:#e3cdb0;background:rgba(201,173,139,.14);box-shadow:0 0 12px rgba(201,173,139,.25)}.ck:has(input:focus-visible){outline:2px solid #c9ad8b}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.tile{border:1px solid var(--line);border-radius:16px;padding:10px 4px;text-align:center}.tile b{display:block;font:600 19px 'Cormorant Garamond',serif;color:#e3cdb0}.tile small{font-size:10.5px;color:var(--soft)}
+.fold input{box-sizing:border-box;max-width:100%}.fold input::placeholder{font-size:13px}.fold .item button,.fold p{font-size:13px}
 .bar{height:5px;border-radius:9px;background:var(--line)}.bar i{display:block;height:100%;border-radius:9px;background:#c9ad8b}
 
 .box,.stat,.order{border:1px solid rgba(243,201,168,.25)!important;border-radius:22px!important;background:linear-gradient(160deg,rgba(255,133,171,.08),rgba(243,201,168,.03))!important;box-shadow:none!important}
@@ -2464,6 +2471,57 @@ function refine(){
  const prevR=render;render=function(){fillOpen=true;conOpen=true;$i("qu").hidden=false;prevR.apply(this,arguments);renderQu_();quiet()};
  function renderQu_(){const n=$i("fillBtn").textContent.match(/\((\d+)\)/);$i("d-fill").firstChild.textContent="Needs details ("+(n?n[1]:0)+")"}
  new MutationObserver(clean).observe(document.body,{childList:true,subtree:true,characterData:true});
+ /* ===== Arrival check, Loved and Regret, Monthly recap ===== */
+ let side="love",recapOpen=false,recapM=new Date();
+ const A=box("arrive","Arrival check"),V=box("verdict","Loved and Regret"),R=box("recap","Monthly recap");V.open=false;
+ const rb=mk("button","ghost","Monthly recap");rb.type="button";rb.onclick=()=>{recapOpen=!recapOpen;recapM=new Date();render();if(recapOpen)R.scrollIntoView({behavior:"smooth"})};
+ Q.after(A,V,R);$i("calBtn").after(rb);
+ const btn=(t,on,f)=>{const b=mk("button",on?null:"ghost",t);b.type="button";b.onclick=()=>{f();save();render()};return b};
+ function arrivals(){
+  const L=S.orders.filter(o=>o.step===DELIVERED&&(!o.arr||(o.arr!=="Complete"&&!o.refunded))),s=A.firstChild;A.hidden=!L.length;A.textContent="";A.append(s);s.textContent="Arrival check ("+L.length+")";
+  L.forEach(o=>{const r=mk("div","item");r.append(mk("b",null,o.name));
+   if(!o.arr){r.append(mk("div","cur","How did it arrive? Check it soon in case you need a refund."));["Complete","Damaged","Wrong item","Missing"].forEach(t=>r.append(btn(t,false,()=>{o.arr=t})))}
+   else r.append(mk("div","cur",o.arr+". Waiting for your refund."),btn("Money is back",true,()=>{o.refunded=iso(new Date())}),btn("Change",false,()=>{o.arr=""}));A.append(r)})}
+ function verdicts(){
+  S.orders.forEach(o=>{if(o.love&&o.regret)o.regret=false});const D_=S.orders.filter(o=>o.step===DELIVERED),s=V.firstChild;V.textContent="";V.append(s);
+  const sw=mk("div","sw");[["love","Loved"],["regret","Regret"],["new","Not rated"]].forEach(([k,t])=>{const n=D_.filter(o=>k==="new"?!o.love&&!o.regret:o[k]).length,b=mk("button",side===k?null:"ghost",t+" ("+n+")");b.type="button";b.onclick=()=>{side=k;render()};sw.append(b)});V.append(sw);
+  const L=D_.filter(o=>side==="new"?!o.love&&!o.regret:o[side]);if(!L.length)V.append(mk("p","hint",D_.length?"Nothing here yet.":"Delivered parcels will appear here."));
+  L.forEach(o=>{const r=mk("div","item");r.append(mk("b",null,o.name));
+   if(o.regret){const w=mk("input");w.placeholder="Why do you regret it?";w.value=o.why||"";w.onchange=()=>{o.why=w.value.trim();save();render()};r.append(w)}
+   r.append(btn("Loved it",!!o.love,()=>{o.love=!o.love;o.regret=false}),btn("Regret",!!o.regret,()=>{o.regret=!o.regret;o.love=false}));V.append(r)})}
+ function recap(){
+  const now=new Date(),last=new Date(now.getFullYear(),now.getMonth()+1,0).getDate()===now.getDate();
+  R.hidden=!(recapOpen||last);const s=R.firstChild;R.textContent="";R.append(s);if(R.hidden)return;
+  const ym=iso(new Date(recapM.getFullYear(),recapM.getMonth(),1)).slice(0,7),L=S.orders.filter(o=>String(o.od||"").startsWith(ym)),cost=o=>(+o.price||0)*(+o.qty||1)*S.rate,sum=L.reduce((a,o)=>a+cost(o),0),by={};
+  L.forEach(o=>{by[o.cat||"Uncategorized"]=(by[o.cat||"Uncategorized"]||0)+cost(o)});const top=Object.keys(by).sort((a,b)=>by[b]-by[a])[0];
+  const go=n=>{const b=mk("button","ghost",n<0?"Previous month":"Next month");b.type="button";b.onclick=()=>{recapOpen=true;recapM=new Date(recapM.getFullYear(),recapM.getMonth()+n,1);render()};return b};
+  R.append(mk("p","big",recapM.toLocaleDateString("en-PH",{month:"long",year:"numeric"})),mk("p","cur","Spent: "+php(sum)+" on "+L.length+" order"+(L.length===1?"":"s")),
+   mk("p","cur","Let go: "+php((S.letGo||[]).filter(x=>x.d.startsWith(ym)).reduce((a,x)=>a+x.a,0))),mk("p","cur",top?"Most money went to "+top+" ("+php(by[top])+")":"No orders dated this month."),
+   mk("p","cur","Loved: "+L.filter(o=>o.love).length+" · Regret: "+L.filter(o=>o.regret).length),go(-1),go(1))}
+ /* log what you let go, and warn when a parked item resembles a regret */
+ const words=t=>String(t).toLowerCase().split(/\W+/).filter(w=>w.length>2),rw=renderWish;
+ renderWish=function(){rw();const items=M.querySelectorAll(".item");(S.wish||[]).forEach((x,i)=>{const el=items[i];if(!el)return;
+  const hit=S.orders.find(o=>o.regret&&words(o.name).some(w=>words(x.name).includes(w)));
+  if(hit)el.prepend(mk("div","warn","You regretted "+hit.name+(hit.why?": "+hit.why:".")));
+  const no=[...el.querySelectorAll("button")].find(b=>b.textContent==="Let it go"),f=no&&no.onclick;
+  if(f)no.onclick=()=>{(S.letGo=S.letGo||[]).push({d:iso(new Date()),a:x.price*S.rate});f()}})};
+ const pr=render;render=function(){pr.apply(this,arguments);arrivals();verdicts();recap()};
+ /* ===== Saving tools inside Mindful shopping ===== */
+ const rw2=renderWish;
+ renderWish=function(){rw2();const head=M.querySelector(".big");if(!head)return;const L=S.wish||[];
+  const last=S.orders.map(o=>o.od).filter(Boolean).sort().pop(),n=last?Math.max(0,days(iso(new Date()),last)):null;
+  const tile=(a,b)=>{const d=mk("div","tile");d.append(mk("b",null,a),mk("small",null,b));return d},g=mk("div","tiles");
+  g.append(tile(n==null?"0":String(n),"days with no new order"),tile(php(L.reduce((a,x)=>a+x.price*S.rate,0)),"parked, not spent"),tile(php(+S.kept||0),"let go"));head.replaceWith(g);
+  const wait=Math.max(0,(+S.kept||0)-(+S.moved||0));
+  if(wait>=1){const c=mk("div","item");c.append(mk("b",null,php(wait)+" to set aside"),mk("div","cur","Move it in GCash first, then record where it went."));
+   ["Paid to a debt","Put in savings"].forEach(t=>{const b=mk("button","ghost",t);b.type="button";b.onclick=()=>{(S.aside=S.aside||[]).push({d:iso(new Date()),a:wait,to:t});S.moved=(+S.moved||0)+wait;save();render()};c.append(b)});g.after(c)}
+  const sum=t=>(S.aside||[]).filter(x=>x.to===t).reduce((a,x)=>a+x.a,0);
+  if((S.aside||[]).length)g.after(mk("p","cur","Recorded so far: "+php(sum("Paid to a debt"))+" to debt, "+php(sum("Put in savings"))+" to savings."));
+  let stock=[];try{stock=JSON.parse(localStorage.getItem("myLifeHub")).stock||[]}catch(e){}
+  const words=t=>String(t).toLowerCase().split(/\W+/).filter(w=>w.length>2);
+  M.querySelectorAll(".item").forEach(el=>{const name=el.querySelector("b"),x=L.find(y=>name&&y.name===name.textContent);if(!x)return;
+   const have=stock.find(s=>words(s.n).some(w=>words(x.name).includes(w)));
+   if(have)el.prepend(mk("div","warn","Your Stocks list already has "+have.n+". Use it first."))})};
  render();clean();
 }
 /* runs inside the tracker */
