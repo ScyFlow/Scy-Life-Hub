@@ -809,46 +809,7 @@ const T={
       }).join("");
   },
 
-  clean(){
-    const cats=allCats("cleanCats",D.clean);
-    const t=today();
-    return miniCal("clean","📆 Cleaning Calendar","✨ completed · 🧼 scheduled",
-      (k,d)=>{
-        const doneAny=D.clean.some(c=>isCleanDoneOn(c,k));
-        const dueAny=D.clean.some(c=>isCleanDueOn(c,k));
-        return `<span>${d}</span><small>${doneAny?"✨":dueAny?"🧼":""}</small>`;
-      },
-      (sel)=>{
-        const dueList=D.clean.filter(c=>isCleanDueOn(c,sel)||isCleanDoneOn(c,sel));
-        return `<b>Cleaning on ${sel}</b>`+(dueList.length?dueList.map(c=>`<div class="row"><span class="g">${esc(c.n)} <span class="tag">${esc(c.c)}</span></span><button class="chip ${isCleanDoneOn(c,sel)?"on":""}" data-a="clToggleDate" data-i="${c.id}" data-v="${sel}">✓</button></div>`).join(""):'<p class="soft">No cleaning tasks scheduled for this date.</p>');
-      }
-    )+
-    `<div class="card"><h2>${emoSpan("clean")} Cleaning days</h2><p class="soft">Assign tasks to specific days of the week (M, T, W, Th, Fr, S, Sun) or a calendar date.</p>`+
-    catBar("cleanCats",cats,D.clean)+
-    form("clAdd",[["c","","sel",cats],["n","Cleaning task"],["date","Specific date (optional)","date"]])+
-    cats.map(c=>{
-      const l=D.clean.filter(x=>x.c===c);
-      const dueCount=l.filter(x=>isCleanDueOn(x,t)&&!isCleanDoneOn(x,t)).length;
-      return cat("c"+c,esc(c),`<span class="tag ${dueCount?"bad":""}">${l.length} tasks${dueCount?" · "+dueCount+" due today":""}</span>`,
-        l.map(x=>{
-          const doneToday=isCleanDoneOn(x,t);
-          const dueToday=isCleanDueOn(x,t);
-          return `<div class="row" style="flex-wrap:wrap">
-            <div class="g">
-              <b>${esc(x.n)}</b>
-              <div class="soft">${x.date?"Date: "+x.date+" · ":""}Last done: ${x.l||"not yet"}</div>
-            </div>
-            ${dueToday?`<span class="tag ${doneToday?"":"bad"}">${doneToday?"done today":"due today"}</span>`:""}
-            <button class="chip ${doneToday?"on":""}" data-a="clToggleDate" data-i="${x.id}" data-v="${t}" title="Mark done today">✓</button>
-            ${del("clDel",x.id)}
-            <div style="width:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px">
-              ${daySelector("clean",x.id,x.days)}
-              <input type="date" style="flex:0 1 145px;padding:4px 8px;font-size:12px" value="${x.date||""}" data-c="clDate" data-i="${x.id}" title="Specific calendar date">
-            </div>
-          </div>`;
-        }).join("")||'<p class="soft">Nothing here yet.</p>',true);
-    }).join("")+`</div>`;
-  },
+  clean(){return""},
 
   stock(){
     const L=D.stock,cats=allCats("stockCats",L),need=L.filter(isLow).sort((a,b)=>(a.w==="Need"?0:1)-(b.w==="Need"?0:1));
@@ -1163,11 +1124,6 @@ function checklist(list,isDone,act,t,title,empty){
   return `<div class="card"><h2>${title}</h2><div class="cn"><span class="soft">${dn} of ${list.length} done</span><span class="tag">${pc}%</span></div><div class="bar"><i style="width:${pc}%"></i></div>`+
    (list.length?list.map(x=>{const d=isDone(x,t);return `<div class="tl ${d?"dn":""}"><button class="chip ${d?"on":""}" data-a="${act}" data-i="${x.id}" data-v="${t}">✓</button><span class="nm">${esc(x.n)}</span>${x.c?`<span class="tag">${esc(x.c)}</span>`:""}</div>`}).join(""):`<p class="soft">${empty}</p>`)+`</div>`;
 }
-function cleanToday(){
-  const t=today();
-  return checklist(D.clean.filter(c=>isCleanDueOn(c,t)||isCleanDoneOn(c,t)),isCleanDoneOn,"clToggleDate",t,"🧽 Today’s cleaning","Nothing scheduled today. Enjoy your clean space! ✨")+
-   `<div class="card"><h2>📅 This week at a glance</h2><div class="sub">tasks due each day</div>`+weekStripDue(k=>D.clean.filter(c=>isCleanDueOn(c,k)).length,k=>{const a=D.clean.filter(c=>isCleanDueOn(c,k));return a.length&&a.every(c=>isCleanDoneOn(c,k))?'<span style="color:#8fe3b0">✓</span>':"&nbsp;"})+`</div>`;
-}
 function meToday(){
   const t=today(),w=D.water[t]||0;
   return checklist(D.meTasks.filter(m=>isMeDueOn(m,t)||isMeDoneOn(m,t)),isMeDoneOn,"meToggleDate",t,"🌷 My rituals today","No rituals planned today. Rest is self-care too 💗")+
@@ -1192,9 +1148,6 @@ function upNext(){
 function gymToday(){
   const t=today(),ex=D.gym.filter(e=>e.day===DN),tot=ex.reduce((s,e)=>s+(+e.s||0),0),dn=ex.reduce((s,e)=>s+gsN(t,e),0),pc=tot?Math.round(dn/tot*100):0,g=gymDays();let st=0,k=t;if(!g.has(k))k=addD(k,-1);while(g.has(k)){st++;k=addD(k,-1)}
   return `<div class="card"><h2>💪 Today’s workout</h2>`+(tot?`<div class="cn"><span class="soft">${dn} of ${tot} sets · ${ex.length} exercises</span><span class="tag">${pc}%</span></div><div class="bar"><i style="width:${pc}%"></i></div>`+ex.map(e=>`<div class="tl ${gsN(t,e)>=e.s?"dn":""}"><span class="nm">${esc(e.n)}</span><span class="tag">${gsN(t,e)}/${e.s}</span></div>`).join(""):'<p class="soft">Rest day. Stretch, walk and hydrate 🧘‍♀️</p>')+`<div class="cn" style="margin-top:8px"><span class="tag">🔥 ${st}-day streak</span><span class="frm" style="margin:0;align-items:center">⏱ Rest timer ${[30,60,90].map(s=>`<button class="ghost" data-a="rest" data-v="${s}">${s}s</button>`).join("")}</span></div></div>`}
-function cleanAttn(){
-  const t=today(),a=D.clean.map(c=>({c,n:c.l?gapD(t,c.l):999})).filter(x=>x.n>=7).sort((a,b)=>b.n-a.n).slice(0,4);
-  return a.length?`<div class="card"><h2>🕰️ Overdue for a clean</h2>`+a.map(x=>`<div class="row"><span class="g">${esc(x.c.n)} <span class="tag">${esc(x.c.c)}</span></span><span class="tag bad">${x.n>900?"never done":x.n+" days"}</span><button class="chip" data-a="clToggleDate" data-i="${x.c.id}" data-v="${t}">✓</button></div>`).join("")+`</div>`:""}
 function stockPlan(){
   const t=today(),low=D.stock.filter(isLow),pl=D.stock.filter(s=>s.buyDate&&s.buyDate>=t&&!isLow(s)).sort((x,y)=>x.buyDate.localeCompare(y.buyDate)).slice(0,5),r=s=>`<div class="row"><span class="g">${esc(s.n)} <span class="tag">${esc(s.c)}</span></span><span class="tag ${isLow(s)?"bad":""}">${isLow(s)?stl(s.st):s.buyDate===t?"today":s.buyDate}</span><button class="ghost" data-a="stBuy" data-i="${s.id}">Bought ✓</button></div>`;
   return `<div class="card"><h2>🛒 Restock now</h2>`+((low.length||pl.length)?low.map(r).join("")+pl.map(r).join(""):'<p class="soft">Everything is stocked up ✨</p>')+`</div>`}
@@ -1204,7 +1157,7 @@ function chiToday(){
 function meWeek(){
   const t=today();let st=0,k=t;if(!(D.meLogs[k]||[]).length)k=addD(k,-1);while((D.meLogs[k]||[]).length){st++;k=addD(k,-1)}
   return `<div class="card"><h2>🌈 My week</h2><div class="wk">`+[6,5,4,3,2,1,0].map(i=>{const d=addD(t,-i);return `<div class="${i?"":"td"}">${wdOf(d)}<b>${D.mood[d]||"·"}</b>${D.water[d]||0}💧</div>`}).join("")+`</div><span class="tag">🔥 ${st}-day self-care streak</span></div>`}
-const XT=k=>({over:()=>loveCard("Just for you")+surpriseBox()+lifeBal()+weekStrip()+upNext()+pddCard()+impBox(),gym:()=>actCard(),clean:()=>cleanHero()+tidyTimer()+cleanToday()+cleanAttn(),stock:()=>stockHero()+stockRun()+stockPlan(),chi:()=>sparkCard("chi")+chiToday()+chiCorner(),me:()=>loveCard("Daily self-love & choosing myself")+meGlow()+sparkCard("me")+meHero()+meWrapped()+meToday()+meWeek()+justMe()+ideaJar()}[k]||(()=>""))();
+const XT=k=>({over:()=>loveCard("Just for you")+surpriseBox()+lifeBal()+weekStrip()+upNext()+pddCard()+impBox(),gym:()=>actCard(),clean:()=>window.cxPage?cxPage():"",stock:()=>stockHero()+stockRun()+stockPlan(),chi:()=>sparkCard("chi")+chiToday()+chiCorner(),me:()=>loveCard("Daily self-love & choosing myself")+meGlow()+sparkCard("me")+meHero()+meWrapped()+meToday()+meWeek()+justMe()+ideaJar()}[k]||(()=>""))();
 
 function drawNav(){$("#nv").innerHTML=GRP.map(([g,ks])=>`<div class="sub">${g}</div>`+ks.map(k=>`<button class="nb ${k===tab?"on":""}" data-t="${k}">${navLab(k)}</button>`).join("")).join("");}
 function render(){
@@ -1303,9 +1256,6 @@ const wowBurst=()=>{for(let i=0;i<30;i++){const s=document.createElement("span")
 const heroH=(key,ic,title,p,col,msg,chips)=>{if(p>=1&&!sessionStorage.getItem(key+today())){try{sessionStorage.setItem(key+today(),1)}catch(e){}setTimeout(wowBurst,700)}
  return '<div class="card hero"><div class="hr">'+ringSVG(p,col)+'<div class="hc"><b data-cu="'+Math.round(p*100)+'">0</b><small>%</small></div></div><div class="ht"><h2>'+ic+' '+title+'</h2><p class="soft">'+msg+'</p><div class="hch">'+chips.map(c=>'<span class="tag">'+c+'</span>').join("")+'</div></div></div>'};
 const streak=f=>{let n=0,d=today();if(!f(d))d=addD(d,-1);while(f(d)&&n<365){n++;d=addD(d,-1)}return n};
-function cleanHero(){const t=today(),due=D.clean.filter(c=>isCleanDueOn(c,t)),dn=due.filter(c=>isCleanDoneOn(c,t)).length,p=due.length?dn/due.length:(D.clean.length?1:0),
- wk=[0,1,2,3,4,5,6].reduce((a,i)=>a+((D.cleanLogs[addD(t,-i)]||[]).length),0),st=streak(d=>(D.cleanLogs[d]||[]).length>0),lv=wk>=14?"Spotless Queen 👑":wk>=7?"Shiny ✨":wk>=3?"Fresh 🌿":"Warming up 🧽";
- return heroH("cl","✨","Sparkle score",p,"var(--pink)",!due.length?"Nothing due today. Enjoy your clean space 🌸":dn===due.length?"Everything is done today. Your home is glowing!":(due.length-dn)+" to go. You’ve got this 💗",["🧼 "+wk+" this week","🔥 "+st+"-day streak","Level: "+lv])}
 function meHero(){const t=today(),due=D.meTasks.filter(m=>isMeDueOn(m,t)),dn=due.filter(m=>isMeDoneOn(m,t)).length,w=D.water[t]||0,p=Math.min(1,((due.length?dn/due.length:1)+Math.min(1,w/8))/2),st=streak(d=>(D.meLogs[d]||[]).length>0),nx=D.just.filter(j=>!j.x).sort((a,b)=>(a.d||"9").localeCompare(b.d||"9"))[0];
  return heroH("me","💗","Glow score",p,"var(--pink)",p>=1?"You took care of you today. Proud of you!":p>=.5?"You’re glowing. Keep going 🌸":"A soft start counts too 💗",["✅ "+dn+"/"+due.length+" self-care","💧 "+w+"/8 water","🔥 "+st+"-day streak"].concat(nx?["🎨 Next: "+esc(nx.n)]:[]))}
 function stockHero(){const L=D.stock,low=L.filter(isLow),need=low.filter(s=>s.w==="Need").length,p=L.length?(L.length-low.length)/L.length:0;
@@ -1458,9 +1408,6 @@ function shineGem(){const t=today(),n=(GS.pts.t||{}).clean||0,bl=n?Math.floor((n
  const star=(x,y,r,cl)=>'<path class="gm-st '+cl+'" d="M'+x+' '+(y-r)+'L'+(x+r*.25)+' '+(y-r*.25)+'L'+(x+r)+' '+y+'L'+(x+r*.25)+' '+(y+r*.25)+'L'+x+' '+(y+r)+'L'+(x-r*.25)+' '+(y+r*.25)+'L'+(x-r)+' '+y+'L'+(x-r*.25)+' '+(y-r*.25)+'Z" fill="#fff"/>';
  const svg='<svg class="bg-svg" viewBox="0 0 240 240" role="img" aria-label="Shine crystal with '+c+' of 12 facets lit"><defs><clipPath id="gmc"><path d="M70 40H170L205 85L120 205L35 85Z"/></clipPath><linearGradient id="gmw" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><radialGradient id="gmh"><stop offset="0" stop-color="#ff85ab" stop-opacity="'+(.15+.4*c/12)+'"/><stop offset="1" stop-color="#ff85ab" stop-opacity="0"/></radialGradient></defs><circle class="gm-glow" cx="120" cy="120" r="108" fill="url(#gmh)"/><g>'+pol+'</g>'+(c?'<g clip-path="url(#gmc)"><rect class="gm-sw" x="0" y="30" width="46" height="190" fill="url(#gmw)" transform="skewX(-18)"/></g>':'<g class="gm-dust" fill="#cfaab9"><circle cx="90" cy="120" r="1.6"/><circle cx="130" cy="100" r="1.2"/><circle cx="150" cy="140" r="1.8"/><circle cx="110" cy="160" r="1.2"/></g>')+(c>=4?star(46,40,9,"a"):"")+(c>=8?star(200,60,7,"b"):"")+(c>=12?star(176,26,6,"c"):"")+'</svg>';
  return '<div class="card bg-card"><p class="eyebrow">Your shine crystal</p>'+svg+'<div class="bg-st">'+st[1]+'</div><div class="bg-n">'+c+' of 12 facets'+(bl?' · '+bl+' crystal'+(bl>1?"s":"")+' completed':'')+'</div><div class="bg-bar"><i style="width:'+Math.round(c/12*100)+'%"></i></div><div class="bg-n" style="font-size:11px">A facet lights for every chore you finish</div><p class="bg-msg">'+(gain>0?"A new facet caught the light.":st[2])+'</p><div class="bg-ch"><span>'+n+' chores done</span><span>'+wk+' this week</span><span>'+sk+'-day streak</span></div></div>'}
-cleanHero=function(){const t=today(),due=D.clean.filter(c=>isCleanDueOn(c,t)),dn=due.filter(c=>isCleanDoneOn(c,t)).length,p=due.length?dn/due.length:(D.clean.length?1:0),wk=[0,1,2,3,4,5,6].reduce((a,i)=>a+((D.cleanLogs[addD(t,-i)]||[]).length),0),st=streak(d=>(D.cleanLogs[d]||[]).length>0),lv=wk>=14?"Spotless Queen":wk>=7?"Shiny":wk>=3?"Fresh":"Warming up";
- return shineGem()+heroH("cl","","Sparkle score",p,"#f3c9a8",!due.length?"Nothing due today. Enjoy your clean space.":dn===due.length?"Everything is done today. Your home is glowing.":(due.length-dn)+" to go. You’ve got this.",[wk+" this week",st+"-day streak","Level: "+lv])};
-
 PRIZES.push(["🍓","Fresh fruit and your favorite show (free)"],["🛁","A long, warm shower with your best-smelling products (free)"],["📵","One hour offline, just you and your thoughts (free)"],["🌿","Water your plants and sit with them for five minutes (free)"],["🎶","Dance alone in your room to three songs (free)"],["✍️","Journal one page about what you are proud of (free)"],["☕","Make your favorite drink at home and sip it slowly (free)"],["🕯️","Candlelit evening, no screens after 9 (free)"],["💌","Write a love letter to yourself and keep it (free)"],["🧖","A face mask and skincare ritual, no rushing (free)"],["🚶","A solo walk with no destination (free)"],["🛋️","A guilt-free lazy morning in bed (free)"],["📖","Start a new book or chapter just for pleasure (free)"],["🌙","Early night: lights off 30 minutes sooner (free)"],["🎨","Doodle or color for twenty minutes (free)"],["🧁","Bake or assemble a small treat for yourself (free)"],["🪞","Get dressed up for no reason at all (free)"],["💆","Five-minute self massage for neck and hands (free)"],["🥂","Cook dinner and eat it at the table, like a date (free)"],["🌸","Pick or buy one flower and put it where you see it (under ₱50)"],["🎧","Listen to a podcast or album you have been saving (free)"],["🗒️","Plan one thing to look forward to this week (free)"],["🤍","Tell yourself: I choose me, and mean it (free)"],["🍵","Warm tea, soft blanket, zero to-dos for 15 minutes (free)"],["🪴","Tidy one tiny corner that makes you happy (free)"],["📸","Take a photo of something beautiful and keep it (free)"]);
 PRIZES.push(...[["🦄", "Unicorn mode: be a little extra magical today (free)"], ["🐸", "Ribbit once for good luck (free)"], ["🍽️", "A snack you already own, plated like a restaurant (free)"], ["🌟", "You are today’s main character. Narrate your next move out loud (free)"], ["🧸", "Five minutes of cuddles with your softest thing (free)"], ["🎤", "Karaoke solo, full drama (free)"], ["🍵", "A slow tea break with a view (free)"], ["🛋️", "A guilt-free couch hour, snacks optional (free)"], ["💐", "Place one pretty thing where you will see it (free)"], ["🕊️", "Let one tiny worry go on your next breath out (free)"], ["🥳", "A surprise party for one: music, snacks, you (free)"], ["🐾", "A tiny victory parade for Chi (free)"], ["🪩", "A mini disco in the hallway (free)"], ["🌙", "An early night with zero guilt (free)"], ["✨", "Make a wish and do one small thing toward it (free)"], ["🍧", "A tiny cold treat under ₱50"], ["📸", "Take a silly selfie and keep it just for you (free)"], ["💬", "Send a thank-you message to someone who helped you (free)"], ["🪴", "Give a plant a new spot in the sun (free)"], ["🏅", "Medal ceremony: you completed another day (free)"], ["🍯", "Make your drink extra cozy with something sweet you already have (free)"], ["🌅", "A slow, no-rush start tomorrow morning (free)"], ["🐢", "Turtle time: do the next thing at half speed (free)"], ["🎁", "A pretend gift: unwrap an imaginary present and say thank you (free)"]]);RARE.push(...[["🌷", "RARE: a small bouquet or plant for your space, only if your budget allows"], ["🍰", "RARE: a bakery treat date with yourself, only if your budget allows"]]);
 RARE.push(["💄","RARE: a small beauty treat you have been eyeing, when your budget allows"],["🎬","RARE: a cinema date with yourself, only if your budget allows"]);
@@ -1826,22 +1773,7 @@ function cnTag(c){const t=today(),n=cnNext(c),d=sxDaysC(n,t);
  if(isCleanDoneOn(c,t)&&n>t)return '<span class="tag">done today ✓</span>';
  return d<0?'<span class="tag bad">overdue '+(-d)+'d</span>':d===0?'<span class="tag bad">due today</span>':'<span class="tag">next '+cnFmt(n)+'</span>'}
 const sxDaysC=(a,b)=>Math.round((new Date(a+"T12:00")-new Date(b+"T12:00"))/864e5);
-function cnRow(c){const t=today(),done=isCleanDoneOn(c,t),f=cnFq(c);
- return '<div class="row" style="flex-wrap:wrap"><button class="chip '+(done?"on":"")+'" data-a="clToggleDate" data-i="'+c.id+'" data-v="'+t+'" aria-label="Mark done today">✓</button><span class="g"><b>'+esc(c.n)+'</b> <span class="tag">'+esc(c.c)+'</span><div class="soft">Last done: '+(c.l?cnFmt(c.l):"not yet")+'</div></span>'+cnTag(c)+(+c.mins?'<span class="tag">⏱ '+c.mins+' min</span>':'')+
- '<div style="width:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center"><select style="flex:0 1 120px;padding:3px 8px;font-size:12px" data-c="clF" data-f="fq" data-i="'+c.id+'" aria-label="How often">'+[["daily","Daily"],["weekly","Weekly"],["monthly","Monthly"]].map(x=>'<option value="'+x[0]+'"'+(x[0]===f?" selected":"")+'>'+x[1]+'</option>').join("")+'</select><label class="soft" style="display:inline-flex;align-items:center;gap:4px;font-size:12px">Minutes <input type="number" min="0" step="1" style="width:64px;padding:3px 8px;font-size:12px" value="'+(+c.mins||"")+'" data-c="clF" data-f="mins" data-i="'+c.id+'"></label></div></div>'}
-function cnReset(){const t=today(),EST=5,due=D.clean.filter(c=>!isCleanDoneOn(c,t)&&cnNext(c)<=t).sort((a,b)=>cnNext(a).localeCompare(cnNext(b))||((+a.mins||EST)-(+b.mins||EST)));
- let left=10;const pick=[];due.forEach(c=>{const m=+c.mins||EST;if(m<=left){pick.push(c);left-=m}});
- const GEN=["Clear one surface completely","Take out the trash","Clear the dishes","Quick sweep of the busiest floor","Fluff cushions and fold a blanket"];
- return '<div class="card"><h2>⏱ 10-minute reset</h2><p class="soft">A small, doable list. Tasks without a time count as 5 minutes. Start the timer in the Quick reset timer card above.</p>'+
- (pick.length?pick.map(c=>'<div class="tl"><button class="chip" data-a="clToggleDate" data-i="'+c.id+'" data-v="'+t+'" aria-label="Done">✓</button><span class="nm">'+esc(c.n)+'</span><span class="tag">⏱ '+(+c.mins||EST)+' min</span></div>').join(""):GEN.slice(0,3).map(x=>'<div class="tl"><span class="nm">'+x+'</span></div>').join("")+'<p class="soft">Nothing is due, so here are gentle ideas instead.</p>')+
- '<div class="frm" style="margin-top:8px"><button data-a="tmGo" data-v="10">Start 10-minute timer</button></div></div>'}
-function cleanSchedule(){const t=today(),G=[["daily","☀️ Daily"],["weekly","🗓️ Weekly"],["monthly","🌙 Monthly"]];
- const todayMin=D.clean.filter(c=>!isCleanDoneOn(c,t)&&cnNext(c)<=t).reduce((a,c)=>a+(+c.mins||0),0);
- return cnReset()+'<div class="card"><h2>🧼 Cleaning schedule</h2><p class="soft">Sort each task into daily, weekly or monthly. Your scheduled days and coupon still work as before.'+(todayMin?' About '+todayMin+' min of timed tasks are due now.':'')+'</p>'+
- G.map(([k,lab])=>{const L=D.clean.filter(c=>cnFq(c)===k).sort((a,b)=>cnNext(a).localeCompare(cnNext(b))),dn=L.filter(c=>isCleanDoneOn(c,t)).length;
-  return cat("cns"+k,lab,'<span class="tag">'+dn+'/'+L.length+' done today</span>',L.length?L.map(cnRow).join(""):'<p class="soft">Nothing here yet. Change a task\'s frequency to move it.</p>',true)}).join("")+'</div>'}
 C.clF=(i,v,c,f)=>{const x=D.clean.find(z=>z.id===i);if(!x)return;if(f==="mins")x.mins=Math.max(0,Math.min(600,+v||0));else if(f==="fq")x.fq=v};
-{const _c=T.clean;T.clean=function(){return cleanSchedule()+_c.apply(this,arguments)}}
 /* ===== end Cleaning patch ===== */
 /* ===== Phase 2: Me, personal care and growth ===== */
 /* New data lives in D.meX only. Rituals, moods, water, journal, Just me, Bloom Garden, coupon and points are NOT changed. */
@@ -2308,27 +2240,6 @@ function lhMore2(){const root=document.getElementById("m");
 {const st=document.createElement("style");st.textContent=`.tc:disabled{opacity:1;cursor:default}.tc.no>div{filter:grayscale(1);opacity:.4}.tc .fr p{overflow-wrap:break-word}
 .lhcl .cat[hidden]{display:none}.lhcl .cat.lhon{animation:lhin .5s ease}.lhcl .cat.lhon>.items{display:block}
 .lhx{width:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.lhx input[type=date]{flex:0 1 150px}`;document.head.appendChild(st)}
-let lhFq="";
-function lhClean(){if(tab!=="clean")return;const root=document.getElementById("m"),t=today();
- const by=w=>[...root.querySelectorAll(":scope>.card")].find(c=>{const h=c.querySelector("h2");return h&&h.textContent.includes(w)});
- const reset=by("10-minute reset"),timer=by("Quick reset timer"),sch=by("Cleaning schedule"),days=root.querySelector('[data-a="clAdd"]')?.closest("#m>.card"),cal=[...root.children].find(c=>/Cleaning Calendar/.test(c.textContent)&&c!==days&&c!==sch);
- if(cal)cal.remove();
- if(reset){const mins=c=>+c.mins||5,L=D.clean.filter(c=>mins(c)<=10&&!isCleanDoneOn(c,t)).sort((a,b)=>(cnNext(a)>t)-(cnNext(b)>t)||mins(a)-mins(b));
-  reset.innerHTML='<h2>10-minute reset</h2><p class="soft">Every task that takes 10 minutes or less, due ones first, then quickest. No time set counts as 5.</p>'+(L.map(c=>'<div class="tl"><button class="chip" data-a="clToggleDate" data-i="'+c.id+'" data-v="'+t+'" aria-label="Done">✓</button><span class="nm">'+esc(c.n)+'</span>'+(cnNext(c)<=t?'<span class="tag bad">due</span>':'')+'<span class="tag">'+mins(c)+' min</span></div>').join("")||'<p class="soft">All your quick tasks are done.</p>');
-  root.prepend(reset);if(timer)reset.after(timer)}
- if(!sch||!days)return;sch.classList.add("lhcl");
- sch.querySelectorAll('select[data-c="clF"]').forEach(s=>{const c=D.clean.find(z=>z.id===s.dataset.i);if(!c)return;s.parentElement.after(lhEl('<div class="lhx">'+daySelector("clean",c.id,c.days)+'<label class="soft">Date <input type="date" data-c="clDate" data-i="'+c.id+'" value="'+esc(c.date||"")+'"></label>'+del("clDel",c.id)+'</div>'))});
- const G=[["daily","Daily"],["weekly","Weekly"],["monthly","Monthly"]],cats=G.map(g=>sch.querySelector('[data-v="cns'+g[0]+'"]')?.closest(".cat"));if(cats.some(c=>!c))return;
- const petals=G.map((g,i)=>{const a=i*120,r=(a-90)*Math.PI/180,L=D.clean.filter(c=>cnFq(c)===g[0]),full=L.length&&L.every(c=>isCleanDoneOn(c,t)||cnNext(c)>t)&&L.some(c=>isCleanDoneOn(c,t));return '<g role="button" tabindex="0" class="'+(full?"full":"")+'" data-fq="'+i+'" aria-label="'+g[1]+'"><path class="pt2" transform="translate(180 180) rotate('+a+')" d="M0 -38C50 -58 50 -96 0 -114C-50 -96 -50 -58 0 -38Z"/><text x="'+(180+138*Math.cos(r))+'" y="'+(184+138*Math.sin(r))+'">'+g[1]+'</text></g>'}).join("");
- const med=lhEl('<div><svg class="lhmed" viewBox="0 0 360 340"><defs><radialGradient id="lhg"><stop offset="0" stop-color="#f3c9a8"/><stop offset="1" stop-color="#ff85ab"/></radialGradient></defs><circle class="ring" cx="180" cy="180" r="120"/><path d="M164 180l16-15 16 15v15h-32Z" fill="none" stroke="#f3c9a8" stroke-width="1.6"/>'+petals+'</svg><p class="soft lhci" style="text-align:center">Tap a petal to see its tasks.</p></div>');
- cats[0].before(med);
- const show=i=>{lhFq=i;cats.forEach((c,j)=>{c.hidden=j!==i;c.classList.toggle("lhon",j===i)});med.querySelectorAll("[data-fq]").forEach(g=>g.setAttribute("aria-pressed",+g.dataset.fq===i));med.querySelector(".lhci").textContent=G[i][1]+" cleaning"};
- med.querySelectorAll("[data-fq]").forEach(g=>{g.onclick=()=>{show(+g.dataset.fq);petalRain(8)};g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();g.onclick()}}});
- if(lhFq==="")cats.forEach(c=>c.hidden=true);else show(lhFq);
- const edit=lhEl('<details class="lhedit"'+(lhEdit?" open":"")+'><summary>Add a task or edit rooms</summary></details>');edit.ontoggle=()=>lhEdit=edit.open;
- [...days.children].forEach(e=>{if(!e.matches(".cat,h2,p"))edit.appendChild(e)});sch.appendChild(edit);days.remove()}
-let lhEdit=false;
-{const r=render;render=function(){r.apply(this,arguments);try{lhClean()}catch(err){console.error(err)}}}
 render();
 })();
 
@@ -2808,7 +2719,7 @@ function group(m,key,title,list,tabs){const c=list.map(x=>[x[0],card(m,x[1])]).f
 function join(m,name){const v=card(m,name),p=card(m,"Milestone path");if(v&&p&&v!==p&&!v.contains(p)){p.open=true;v.appendChild(p);v.classList.add("lux")}}
 function arrange(){const m=document.getElementById("m");if(!m||!["gym","clean","stock","me"].includes(tab))return;mo2.disconnect();
 if(tab==="gym"){join(m,"strength constellation");["Today’s activity","Sculpt roll","Today’s free activity"].forEach(n=>{const c=card(m,n);if(c)c.classList.add("lux")})}
-if(tab==="clean"){join(m,"shine crystal");group(m,"now","Clean now",[["Today","Today’s cleaning"],["Reset","10-minute reset"],["Timer","Quick reset timer"]]);const sp=card(m,"Sparkle score");if(sp)m.prepend(sp);wheel(m)}
+if(tab==="clean")join(m,"shine crystal");
 if(tab==="stock"){join(m,"abundance jar");stockBoard(m);group(m,"home","My pantry",[["At home","at home"]]);["Restock now","Shopping Calendar"].forEach(n=>{const c=card(m,n);if(c)c.style.display="none"});group(m,"shop","My shopping",[["Shopping run","Shopping run"],["Records","Restock records"]],true)}
 if(tab==="me")garden(m);const w=document.createTreeWalker(m,NodeFilter.SHOW_TEXT);let n;while(tab!=="me"&&(n=w.nextNode())){const p=n.parentNode;if(p.tagName==="TEXTAREA"||(p.tagName==="OPTION"&&!p.hasAttribute("value")))continue;const t=n.nodeValue.replace(EM,"");if(t!==n.nodeValue&&(t.trim()||p.tagName!=="BUTTON"))n.nodeValue=t}
 mo2.observe(m,{childList:true,subtree:true})}
@@ -2818,7 +2729,6 @@ render();
 </script>
 <script>
 function monthReset(){const m=mnl().slice(0,7),P=GS.pts;if(!P.mMe){P.mMe=m;gsv();return}if(P.mMe===m)return;P.mMe=m;P.t.me=0;GS.rw.ms.me=0;const o=nxL();if(o.fin){delete o.fin.me;nxS(o)}gsv()}
-function wheel(m){const svg=m.querySelector(".lhmed");if(!svg||m.querySelector(".rooms"))return;const box=document.createElement("div");box.className="rooms";svg.querySelectorAll("[data-lhc]").forEach(g=>{const b=document.createElement("button");b.type="button";const name=g.getAttribute("aria-label");b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(/dai/i.test(name)?"M12 7a5 5 0 1 0 .1 0M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5":/week/i.test(name)?"M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M8 15l3 3 5-5":"M20 14.5A8 8 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z")+'"/></svg><b>'+esc(name)+'</b><small>Open routine</small>';b.onclick=()=>{g.onclick();petalRain(8);[...box.children].forEach(x=>x.classList.toggle("on",x===b))};box.appendChild(b)});svg.style.display="none";svg.after(box);[...svg.parentNode.parentNode.querySelectorAll("p,div")].forEach(e=>{if(!e.children.length&&/Tap a petal/.test(e.textContent))e.textContent="Tap a routine to see its tasks."});const c=box.closest(".card");if(c)c.classList.add("lux")}
 function stockBoard(m){const c=card(m,"Check before you buy");if(!c||c.querySelector(".board2"))return;c.classList.add("lux","must");c.open=true;const need=D.stock.filter(x=>x.st==="out"),low=D.stock.filter(x=>x.st==="low"),ok=D.stock.filter(x=>!isLow(x));
 const row=x=>'<div class="item '+x.st+'"><b>'+esc(x.n)+'</b><div>'+[["full","Plenty"],["low","Low"],["out","Out"]].map(k=>'<button type="button" data-k2="st" data-v="'+x.id+'|'+k[0]+'" class="'+(x.st===k[0]||(k[0]==="full"&&x.st==="ok")?"on":"")+'">'+k[1]+'</button>').join("")+'</div><label>Buy on <input type="date" data-k3="'+x.id+'" value="'+esc(x.buyDate||"")+'"></label>'+(isLow(x)?'<button type="button" data-a="stBuy" data-i="'+x.id+'">Bought it</button>':'')+'</div>';
 const d=document.createElement("div");d.className="board2";d.innerHTML='<div class="tri"><div><b>'+need.length+'</b><small>need to buy</small></div><div><b>'+low.length+'</b><small>running low</small></div><div><b>'+ok.length+'</b><small>you have</small></div></div>'+[["Need to buy now",need],["Restock soon",low],["You already have",ok]].map(g=>g[1].length?'<h3>'+g[0]+'</h3>'+g[1].map(row).join(""):"").join("")+(D.stock.length?"":'<p>Add items in My pantry and they show here.</p>');c.appendChild(d);m.prepend(c)}
@@ -3075,5 +2985,56 @@ try{render()}catch(e){console.error(e)}
 })();
 </script>
 <script>requestAnimationFrame(()=>setTimeout(()=>document.documentElement.classList.remove("boot"),60))</script>
+<script>/* Cleaning tab */
+(function(){
+let view="today",tile="",edit="",room="",adding=false,fq="all";
+const ic=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`,I={pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',home:'<path d="M4 11l8-7 8 7v9H4z"/>',moon:'<path d="M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z"/>',leaf:'<path d="M5 19C5 9 11 5 20 4c0 10-5 15-15 15zm0 0l8-8"/>',plus:'<path d="M12 5v14M5 12h14"/>',ok:'<path d="M5 12l5 5L19 7"/>'};
+const st=document.createElement("style");st.textContent=`#cx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+#cx button{background:transparent;color:inherit;border:1px solid rgba(214,96,138,.4);border-radius:999px;padding:7px 14px;box-shadow:none;font:inherit;font-size:13px;cursor:pointer}
+#cx button.on{background:rgba(214,96,138,.22);border-color:#d6608a}
+#cx .cxbar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}#cx .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#cx .tiles button{border-radius:16px;padding:12px 4px}#cx .tiles b{display:block;font-weight:500;margin-top:4px}
+#cx .t{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(214,96,138,.18)}#cx .t .g{flex:1;min-width:0}#cx small{display:block;opacity:.7}
+#cx .o{width:34px;height:34px;padding:0;flex:none}#cx .o.off svg{opacity:0}
+#cx .ed{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0}#cx input:not([type=checkbox]),#cx select{width:auto;flex:1 1 120px}`;document.head.appendChild(st);
+const mins=c=>+c.mins||5,due=c=>!isCleanDoneOn(c,today())&&cnNext(c)<=today(),rooms=()=>[...new Set([...D.cleanCats,...D.clean.map(c=>c.c)])];
+const opt=(list,sel)=>list.map(v=>`<option${v===sel?" selected":""}>${esc(v)}</option>`).join("");
+const btn=(a,v,label,on,cls="")=>`<button type="button" class="${cls}${on?" on":""}" data-cx="${a}" data-v="${esc(v)}">${label}</button>`;
+function task(c){const t=today(),done=isCleanDoneOn(c,t),i=esc(c.id);
+ return `<div class="t"><button class="o${done?" on":" off"}" data-a="clToggleDate" data-i="${i}" data-v="${t}" aria-label="Done">${ic(I.ok)}</button><span class="g">${esc(c.n)}<small>${esc(c.c)} · ${mins(c)} min · ${cnFq(c)}</small></span>${done?"":cnTag(c)}${btn("edit",c.id,ic(I.pen),edit===c.id,"o")}</div>`+(edit!==c.id?"":
+ `<div class="ed"><input id="cxn" value="${esc(c.n)}" aria-label="Name"><select id="cxr" aria-label="Room">${opt(rooms(),c.c)}</select>${btn("save",c.id,"Save")}
+ <select data-c="clF" data-f="fq" data-i="${i}" aria-label="How often">${["daily","weekly","monthly"].map(f=>`<option value="${f}"${f===cnFq(c)?" selected":""}>${f}</option>`).join("")}</select><input type="number" min="0" placeholder="Minutes" value="${+c.mins||""}" data-c="clF" data-f="mins" data-i="${i}"><input type="date" value="${esc(c.date||"")}" data-c="clDate" data-i="${i}">${daySelector("clean",c.id,c.days)}${btn("after",c.id,"After shift",c.as)}<button type="button" data-a="clDel" data-i="${i}">Delete</button></div>`)}
+const list=(L,none)=>L.map(task).join("")||`<p class="soft">${none}</p>`;
+window.cxPage=function(){const t=today(),L=D.clean,left=L.filter(due),done=L.filter(c=>isCleanDoneOn(c,t)),all=left.length+done.length,shift=D.cleanShift||[];
+ let body="";
+ if(view==="today"){
+  const tiles=[["rooms",I.home,"Rooms"],["shift",I.moon,"After shift"],["low",I.leaf,"Low energy"]].map(x=>btn("tile",x[0],ic(x[1])+`<b>${x[2]}</b>`,tile===x[0])).join("");
+  let open=list([...left,...done],"Nothing due today. Enjoy your space.");
+  if(tile==="low")open=list([...left].sort((a,b)=>mins(a)-mins(b)).slice(0,3),"Nothing due. Rest.");
+  if(tile==="shift")open=`<p class="soft">Your work days, for small tasks once you log off.</p><div class="cxbar">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>btn("day",d,d,shift.includes(d))).join("")}</div>`+list(L.filter(c=>c.as),"Tap a task’s pencil, then After shift, to add it here.");
+  if(tile==="rooms")open=rooms().map(r=>{const n=left.filter(c=>c.c===r).length;return `<div class="t"><span class="g">${esc(r)}<small>${n?n+" due":"All good"}</small></span>${btn("go",r,"View")}</div>`}).join("");
+  body=`<div class="tiles">${tiles}</div><div class="card">${open}</div>`+tidyTimer();
+ }else if(view==="all"){
+  body=`<div class="cxbar">${["all","daily","weekly","monthly"].map(f=>btn("fq",f,f,fq===f)).join("")}${btn("add","",ic(I.plus)+" Task",adding)}</div>`+
+  (adding?`<div class="card ed"><input id="cxa" placeholder="New task"><select id="cxar">${opt(rooms())}</select><select id="cxaf">${opt(["daily","weekly","monthly"],"weekly")}</select>${btn("make","","Add")}</div>`:"")+
+  rooms().map(r=>{const x=L.filter(c=>c.c===r&&(fq==="all"||cnFq(c)===fq));return `<div class="card"><div class="t"><span class="g"><b>${esc(r)}</b></span>${btn("room",r,ic(I.pen),room===r,"o")}</div>${room===r?`<div class="ed"><input id="cxm" value="${esc(r)}">${btn("ren",r,"Rename")}${L.some(c=>c.c===r)?"":btn("drop",r,"Delete room")}</div>`:""}${list(x,"No tasks here.")}</div>`}).join("")+
+  `<div class="ed"><input id="cxnr" placeholder="New room">${btn("newroom","","Add room")}</div>`;
+ }
+ const hero=heroH("cl","",'Sparkle score',all?done.length/all:(L.length?1:0),"#f3c9a8",left.length?left.length+" to go. You’ve got this.":"All caught up.",[done.length+" done today",left.length+" due"]);
+ return `<div id="cx">${hero}<div class="cxbar">${[["today","Today"],["all","All tasks"],["rewards","Rewards"]].map(x=>btn("view",x[0],x[1],view===x[0])).join("")}</div>${body}</div>`+(view==="rewards"?shineGem():"")};
+const val=id=>(document.getElementById(id)?.value||"").trim();
+document.addEventListener("click",e=>{const b=e.target.closest("[data-cx]");if(!b||tab!=="clean")return;const a=b.dataset.cx,v=b.dataset.v,c=D.clean.find(x=>x.id===v);
+ if(a==="view")view=v;else if(a==="tile")tile=tile===v?"":v;else if(a==="fq")fq=v;else if(a==="edit")edit=edit===v?"":v;else if(a==="room")room=room===v?"":v;else if(a==="add")adding=!adding;
+ else if(a==="go"){view="all";fq="all";room="";render();return}
+ else if(a==="day"){const s=D.cleanShift||[];D.cleanShift=s.includes(v)?s.filter(x=>x!==v):[...s,v]}
+ else if(a==="after"){c.as=!c.as}
+ else if(a==="save"){if(val("cxn"))c.n=val("cxn");c.c=val("cxr")||c.c;edit=""}
+ else if(a==="make"){if(!val("cxa"))return;D.clean.push({id:uid(),n:val("cxa"),c:val("cxar")||"Home",fq:val("cxaf"),days:[],date:"",l:""});adding=false}
+ else if(a==="newroom"){const n=val("cxnr");if(!n||rooms().includes(n))return;D.cleanCats.push(n)}
+ else if(a==="ren"){const n=val("cxm");if(!n||rooms().includes(n))return;D.cleanCats=rooms().map(x=>x===v?n:x);D.clean.forEach(x=>{if(x.c===v)x.c=n});room=""}
+ else if(a==="drop"){D.cleanCats=D.cleanCats.filter(x=>x!==v);room=""}
+ save();render()});
+render();
+})();
+</script>
 </body>
 </html>
