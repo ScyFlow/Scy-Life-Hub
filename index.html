@@ -3036,5 +3036,65 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-cx]");if(!
 render();
 })();
 </script>
+<script>
+/* ===== New Year reset + yearly recap ===== */
+(function(){
+const RK="lhRecap",KEEP=["lhPin","lhLock","lhTheme",RK,"lhSplash"],Y="2026";
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
+const inY=d=>typeof d==="string"&&d.indexOf(Y)===0, n=v=>+v||0, A=v=>Array.isArray(v)?v:[];
+const peso=v=>"₱"+n(v).toLocaleString("en-PH",{maximumFractionDigits:2});
+const add=(a,f)=>a.reduce((s,x)=>s+n(f(x)),0);
+function build(){
+ const H=get("myLifeHub"),P=get("pddTracker"),B=get("budgetBuddy"),out=[];
+ const sec=(t,rows)=>{rows=rows.filter(r=>r[1]);if(rows.length)out.push([t,rows])};
+ const logs=o=>Object.keys(o||{}).filter(d=>inY(d)&&A(o[d]).length);
+ const m2=H.me2||{},moods=Object.assign({},m2.mood,H.mood);
+ const cl=logs(H.cleanLogs),me=logs(H.meLogs);
+ const gymDays=new Set([...Object.keys(H.gs||{}).filter(k=>A(H.gs[k]).some(Boolean)),...Object.keys(H.gd||{}).filter(k=>H.gd[k])].map(k=>k.split("|")[0]).filter(inY));
+ sec("Routines",[["Workout days",gymDays.size],["Cleaning days",cl.length],["Cleaning tasks done",add(cl,d=>H.cleanLogs[d].length)],["Self-care days",me.length],["Self-care tasks done",add(me,d=>H.meLogs[d].length)]]);
+ sec("Wellbeing",[["Glasses of water",add(Object.keys(H.water||{}).filter(inY),d=>H.water[d])],["Days with a mood logged",Object.keys(moods).filter(d=>inY(d)&&moods[d]).length],["Journal entries",[...A(m2.jn),...A(H.diary)].filter(x=>inY(x.d)).length]]);
+ sec("Chi",[["Chi care entries",A(H.chi).filter(x=>inY(x.d)).length]]);
+ sec("To-dos",[["To-dos dated 2026",A(H.todo).filter(x=>inY(x.d)).length]]);
+ const or=A(P.orders).filter(o=>inY(o.od)),cny=add(or,o=>n(o.price)*n(o.qty||1));
+ sec("PDD shopping",[["Orders",or.length],["Items",add(or,o=>o.qty||1)],["Total",cny?"¥"+cny.toFixed(2)+" (about "+peso(cny*n(P.rate||8.4))+")":0]]);
+ const inc=add(A(B.inc).filter(x=>x.got&&inY(x.d)),x=>x.a),sp=add(A(B.vr).filter(x=>inY(x.d)),x=>x.a);
+ const debt=add(A(B.debts),x=>add(A(x.pay).filter(p=>inY(p.d)),p=>p.a)),ef=add(A((B.ef||{}).dep).filter(x=>inY(x.d)),x=>x.a);
+ sec("Money",[["Income received",inc&&peso(inc)],["Spending logged",sp&&peso(sp)],["Debt payments",debt&&peso(debt)],["Net added to emergency fund",ef&&peso(ef)]]);
+ return{year:Y,made:new Date().toLocaleDateString("en-PH"),out};
+}
+function el(t,txt,css){const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(css)e.style.cssText=css;return e}
+function sheet(title){
+ const o=el("div",null,"position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px");
+ const c=el("div",null,"max-height:85vh;overflow:auto;width:100%;max-width:420px;margin:0");c.className="card";
+ c.appendChild(el("h2",title));o.appendChild(c);document.body.appendChild(o);return{o,c}
+}
+function showRecap(){
+ const r=get(RK),s=sheet(r.year+" Recap");
+ if(!A(r.out).length)s.c.appendChild(el("p","No 2026 records were found to summarise."));
+ A(r.out).forEach(([t,rows])=>{s.c.appendChild(el("h3",t,"margin:12px 0 4px"));rows.forEach(([k,v])=>s.c.appendChild(el("p",k+": "+v,"margin:2px 0")))});
+ const b=el("button","Close","margin-top:14px");b.onclick=()=>s.o.remove();s.c.appendChild(b);
+}
+function backup(){
+ const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k!=="lhUndo")o[k]=localStorage.getItem(k)}
+ const a=el("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:"application/json"}));a.download="LifeHub-2026-backup.json";document.body.appendChild(a);a.click();a.remove();
+}
+function ask(){
+ const s=sheet("Start fresh for 2027");
+ s.c.appendChild(el("p","This erases everything in the app: tasks, routines, Chi, stocks, diary, PDD orders, budget, accounts, unpaid debts and rewards. A short 2026 recap stays. Your PIN and theme stay."));
+ const d=el("button","1. Download full backup"),i=el("input",null,"width:100%;margin:10px 0"),go=el("button","2. Erase and start 2027"),x=el("button","Cancel","margin-left:8px");
+ i.placeholder="Type RESET to confirm";go.disabled=true;x.className="ghost";let saved=false;
+ const check=()=>{go.disabled=!(saved&&i.value.trim().toUpperCase()==="RESET")};
+ d.onclick=()=>{backup();saved=true;d.textContent="Backup downloaded (check your Downloads)";check()};i.oninput=check;x.onclick=()=>s.o.remove();
+ go.onclick=()=>{
+  try{localStorage.setItem(RK,JSON.stringify(build()))}catch(e){return alert("Could not save the recap, so nothing was erased.")}
+  Object.keys(localStorage).forEach(k=>{if(!KEEP.includes(k))localStorage.removeItem(k)});
+  location.reload();
+ };
+ s.c.append(d,i,go,x);
+}
+const row=document.getElementById("bkb").parentNode,b=el("button");b.type="button";b.className="ghost";
+const done=!!localStorage.getItem(RK);b.textContent=done?"2026 Recap":"Start 2027";b.onclick=done?showRecap:ask;row.appendChild(b);
+})();
+</script>
 </body>
 </html>
