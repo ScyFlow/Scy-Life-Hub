@@ -346,7 +346,7 @@ h2.el:before{content:"";display:inline-block;width:7px;height:7px;margin-right:1
 #m .atl button.oracle{background:transparent!important;border:0!important;box-shadow:none!important;color:#e8c58f!important}.oracle svg{display:block;width:96px;height:96px;margin:auto;fill:none;stroke:#e8c58f;stroke-width:1.4;filter:drop-shadow(0 0 10px #e8c58f88);animation:xfloat 3s ease-in-out infinite}.oracle b{display:block;font:italic 600 22px "Cormorant Garamond",Georgia,serif}
 #dial{display:none}@media(max-width:700px){#dial{display:block;position:fixed;right:12px;bottom:calc(100px + env(safe-area-inset-bottom,0px));z-index:9000;text-align:right}#dial button{display:block;margin:6px 0 0 auto;padding:11px 16px;border-radius:99px;border:1px solid #e8b48f;background:#1b141a;color:#f3ece8;box-shadow:0 4px 16px #0008}#dial .moon{width:54px;height:54px;padding:11px}#dial [hidden]{display:none}#m input,#m select,#m textarea{font-size:16px}#m .rooms{gap:6px}}</style><style>html{background:#151114}html.boot body{visibility:hidden!important}html.boot body *{visibility:hidden!important}</style><script>document.documentElement.classList.add("boot");setTimeout(function(){document.documentElement.classList.remove("boot")},4000)</script>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
-<style>html.locked body>*:not(#lk):not(#sp):not(script):not(style){visibility:hidden!important}#lk,#lk *{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}@media(hover:none){#lk .pad button:hover:not(:active){background:transparent!important;color:#fff0f5!important;transform:none!important;filter:none!important}}</style></head>
+<style>html.locked body>*:not(#lk):not(#sp):not(script):not(style){visibility:hidden!important}#lk,#lk *{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}@media(hover:none){#lk .pad button:hover:not(:active){background:transparent!important;color:#fff0f5!important;transform:none!important;filter:none!important}}</style><style>#m .nb .item{border:0;border-bottom:1px solid #d99a7433;border-radius:0;text-align:left}@media(max-width:700px){#m .grp .card svg:not(.ic){display:none}#m .nb .tri div{padding:6px 2px}}</style></head>
 <body>
 <div class="w">
 <header><span class="bow"><span class="bw">🎀</span>My Everyday Tracker<span class="bw">🎀</span></span><h1>Scy's Life Hub</h1><p class="gr" id="gr"></p><p id="dt"></p><div class="dayp" id="dayp"></div><div class="frm" style="justify-content:center;margin:8px 0 0"><button class="ghost" data-a="sugOn">✨ Reminders</button><button class="ghost" id="todoHdrBtn" data-a="todoModalToggle">📝 To-Do</button><button class="ghost" id="bkb" style="display:none">⚙ Backup</button></div></header>
@@ -1309,7 +1309,7 @@ function gymHero(){const t=today(),ds=gymDays(),has=d=>!!(ds&&ds.has&&ds.has(d))
  return heroH("gy","🏋️","Weekly strength",Math.min(1,wk/g),"var(--pink)",wk>=g?"Weekly goal hit. Strong and elegant.":(g-wk)+" more session"+(g-wk>1?"s":"")+" to reach your goal",["💪 "+wk+"/"+g+" this week","🔥 "+st+"-day streak"])+'<div class="frm">'+[2,3,4,5].map(n=>'<button class="'+(g===n?"":"ghost")+'" data-a="gGoal" data-v="'+n+'">'+n+'x a week</button>').join("")+'</div>'}
 A.gGoal=(i,_,v)=>{D.gymGoal=+v};
 let TM={end:0,iv:0};
-function tidyTimer(){return '<div class="card"><h2>Quick reset timer</h2><p class="soft">Pick a time, play your music, and tidy until it rings.</p><div class="frm">'+[5,10,15].map(m=>'<button class="ghost" data-a="tmGo" data-v="'+m+'">'+m+' min</button>').join("")+'<button class="ghost" data-a="tmStop">Stop</button></div><div class="tmv" id="tmv">Ready</div></div>'}
+function tidyTimer(){return ""}function _oldTimer(){return '<div class="card"><h2>Quick reset timer</h2><p class="soft">Pick a time, play your music, and tidy until it rings.</p><div class="frm">'+[5,10,15].map(m=>'<button class="ghost" data-a="tmGo" data-v="'+m+'">'+m+' min</button>').join("")+'<button class="ghost" data-a="tmStop">Stop</button></div><div class="tmv" id="tmv">Ready</div></div>'}
 function tmTick(){const e=document.getElementById("tmv"),l=TM.end-Date.now();if(l<=0){clearInterval(TM.iv);if(TM.end){TM.end=0;wowBurst();toast("Reset done. Beautiful work ✨")}if(e)e.textContent="Ready";return}if(e){const s=Math.ceil(l/1000);e.textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}}
 A.tmGo=(i,_,v)=>{TM.end=Date.now()+(+v)*60000;clearInterval(TM.iv);TM.iv=setInterval(tmTick,500)};
 A.tmStop=()=>{TM.end=0;clearInterval(TM.iv)};
@@ -2513,7 +2513,7 @@ function calm(){
 body{font-size:13.5px!important}h2{font-size:17px!important}h3{font-size:15px!important}.tabs .tab{font-size:12px!important;padding:7px 12px!important}.stat b{font-size:19px!important}`;
 const tag="<style>"+FRAME_CSS+BUD_CSS+"</style><script>("+calm+")()<\/script>",i=SRC.bud.lastIndexOf("</body>");SRC.bud=SRC.bud.slice(0,i)+tag+SRC.bud.slice(i)}
 {const c="<style>.arena svg.mon{animation:scyMon 3.2s ease-in-out infinite!important;transform-origin:50% 90%;filter:drop-shadow(0 0 10px #ff85ab66)}@keyframes scyMon{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-9px,-8px) rotate(-5deg)}50%{transform:translate(0,2px) scale(1.06,.94)}75%{transform:translate(9px,-8px) rotate(5deg)}}.arena .fin{color:#f6d3a0;animation:scyFree 2.8s ease-in-out infinite}.arena .fin small{font:400 19px 'Great Vibes',cursive!important}@keyframes scyFree{50%{transform:translateY(-6px);filter:drop-shadow(0 0 9px #f6d3a0)}}@media(prefers-reduced-motion:reduce){.arena svg.mon,.arena .fin{animation:none!important}}</style><link rel='stylesheet' href='https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap'>",i=SRC.bud.lastIndexOf("</body>");SRC.bud=SRC.bud.slice(0,i)+c+SRC.bud.slice(i)}
-for(const n of["pdd","bud"]){const v="<style>html.boot body,html.boot body *{visibility:hidden!important}</style><script>document.documentElement.classList.add('boot');setTimeout(function(){document.documentElement.classList.remove('boot')},2500)<\/script>",r="<script>setTimeout(function(){document.documentElement.classList.remove('boot')},60)<\/script>";let h=SRC[n].replace("</head>",()=>v+"</head>");const i=h.lastIndexOf("</body>");SRC[n]=h.slice(0,i)+r+h.slice(i)}
+for(const n of["pdd","bud"]){const v="<style>html.boot body,html.boot body *{visibility:hidden!important}</style><script>document.documentElement.classList.add('boot');setTimeout(function(){document.documentElement.classList.remove('boot')},2500)<\/script>",r="<script>setTimeout(function(){document.documentElement.classList.remove('boot')},60)<\/script>";let h=SRC[n].replace("<style>#m .nb .item{border:0;border-bottom:1px solid #d99a7433;border-radius:0;text-align:left}@media(max-width:700px){#m .grp .card svg:not(.ic){display:none}#m .nb .tri div{padding:6px 2px}}</style></head>",()=>v+"<style>#m .nb .item{border:0;border-bottom:1px solid #d99a7433;border-radius:0;text-align:left}@media(max-width:700px){#m .grp .card svg:not(.ic){display:none}#m .nb .tri div{padding:6px 2px}}</style></head>");const i=h.lastIndexOf("</body>");SRC[n]=h.slice(0,i)+r+h.slice(i)}
 
 function fit(){const f=document.getElementById("fr");if(!SRC[tab]||!f)return;const d=f.contentDocument;if(!d||!d.querySelector(".wrap"))return;
  const h=Math.max(520,Math.ceil(d.body.getBoundingClientRect().height))+"px";if(f.style.height!==h)f.style.setProperty("height",h,"important");
@@ -2735,9 +2735,9 @@ render();
 </script>
 <script>
 function monthReset(){const m=mnl().slice(0,7),P=GS.pts;if(!P.mMe){P.mMe=m;gsv();return}if(P.mMe===m)return;P.mMe=m;P.t.me=0;GS.rw.ms.me=0;const o=nxL();if(o.fin){delete o.fin.me;nxS(o)}gsv()}
-function stockBoard(m){const c=card(m,"Check before you buy");if(!c||c.querySelector(".board2"))return;c.classList.add("lux","must");c.open=true;const need=D.stock.filter(x=>x.st==="out"),low=D.stock.filter(x=>x.st==="low"),ok=D.stock.filter(x=>!isLow(x));
+function stockBoard(m){const c=card(m,"Check before you buy");if(!c||m.querySelector(".board2"))return;c.classList.add("lux","must");c.open=true;const need=D.stock.filter(x=>x.st==="out"),low=D.stock.filter(x=>x.st==="low"),ok=D.stock.filter(x=>!isLow(x));
 const row=x=>'<div class="item '+x.st+'"><b>'+esc(x.n)+'</b><div>'+[["full","Plenty"],["low","Low"],["out","Out"]].map(k=>'<button type="button" data-k2="st" data-v="'+x.id+'|'+k[0]+'" class="'+(x.st===k[0]||(k[0]==="full"&&x.st==="ok")?"on":"")+'">'+k[1]+'</button>').join("")+'</div><label>Buy on <input type="date" data-k3="'+x.id+'" value="'+esc(x.buyDate||"")+'"></label>'+(isLow(x)?'<button type="button" data-a="stBuy" data-i="'+x.id+'">Bought it</button>':'')+'</div>';
-const d=document.createElement("div");d.className="board2";d.innerHTML='<div class="tri"><div><b>'+need.length+'</b><small>need to buy</small></div><div><b>'+low.length+'</b><small>running low</small></div><div><b>'+ok.length+'</b><small>you have</small></div></div>'+[["Need to buy now",need],["Restock soon",low],["You already have",ok]].map(g=>g[1].length?'<h3>'+g[0]+'</h3>'+g[1].map(row).join(""):"").join("")+(D.stock.length?"":'<p>Add items in My pantry and they show here.</p>');c.appendChild(d);m.prepend(c)}
+const d=document.createElement("div");d.className="board2";d.innerHTML='<div class="tri"><div><b>'+need.length+'</b><small>need to buy</small></div><div><b>'+low.length+'</b><small>running low</small></div><div><b>'+ok.length+'</b><small>you have</small></div></div>'+[["Need to buy now",need],["Restock soon",low]].map(g=>g[1].length?'<h3>'+g[0]+'</h3>'+g[1].map(row).join(""):"").join("")+(need.length+low.length?"":'<p class="soft">Nothing to buy. You’re all stocked.</p>');d.insertAdjacentHTML('afterbegin','<h2>Need to buy</h2>');d.classList.add('card','nb');m.prepend(d,c)}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-k2]");if(!b)return;const[id,st]=b.dataset.v.split("|"),x=D.stock.find(y=>String(y.id)===id);if(!x)return;x.st=st;save();petalRain(6);render()});
 document.addEventListener("change",e=>{const id=e.target.dataset&&e.target.dataset.k3;if(!id)return;const x=D.stock.find(y=>String(y.id)===id);if(x){x.buyDate=e.target.value;save();render()}});
 function garden(m){const c=card(m,"bloom garden");if(!c||c.dataset.g2)return;c.dataset.g2=1;join(m,"bloom garden")}
@@ -3060,5 +3060,49 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-cx]");if(!
 render();
 })();
 </script>
+<style>
+#m details.hd .card.lhr{display:block!important}
+#mast>span{display:none!important}
+#mast h2{font:400 52px/1.25 "Great Vibes",cursive!important;background:linear-gradient(100deg,#ff85ab 20%,#f8dcc0 45%,#ff85ab 70%) 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:zsh 5s linear infinite}
+@keyframes zsh{to{background-position:-250% 0}}@media(prefers-reduced-motion:reduce){#mast h2{animation:none}}
+#m .hero .hr{position:relative;width:132px!important;height:132px!important;min-width:132px;margin:6px auto!important}
+#m .hero .hr .ringsv{width:132px!important;height:132px!important;position:absolute;inset:0}
+#m .hero .hr .hc{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#m .zt{cursor:pointer}#m .zt::after{content:" ▾";font-size:.65em;opacity:.6}#m .zshut>.zt::after{content:" ▸"}
+#m .zshut>:not(.zt):not(.zkeep){display:none!important}
+.zr{display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid #d99a7433;padding:8px 0;text-align:left}.zr span{flex:1;min-width:0;overflow-wrap:anywhere}.zr button{padding:6px 12px!important;font-size:12px!important}.zr.done span{text-decoration:line-through;opacity:.6}
+.zf{display:grid;gap:8px;margin:8px 0}.zf input{font:inherit;width:100%;box-sizing:border-box;padding:11px 14px;border-radius:14px;border:1px solid #d99a7477;background:transparent;color:inherit}
+@media(max-width:700px){
+#m .nb h3{font-size:14px;margin:12px 0 4px}#m .nb .item{padding:8px 10px;margin:6px 0;border-radius:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}#m .nb .item b{font-size:14px;flex:1 1 100%}#m .nb .item button{padding:4px 10px!important;font-size:11px!important;min-height:30px}#m .nb .item label,#m .nb .item input{font-size:11px!important;padding:3px 6px!important;width:auto;margin:0}
+#m .grp h2{font-size:20px!important}#m .grp .card{padding:8px!important}#m .grp svg:not(.ic){max-height:90px}#m .grp .item{padding:8px 10px;margin:6px 0}#m .grp .item b{font-size:14px}#m .grp button{padding:6px 10px!important;font-size:12px!important;min-height:34px}#m .grp p{font-size:12px;margin:4px 0}}
+</style>
+<script>(()=>{const M=document.getElementById("m"),q=(s,r=M)=>r.querySelector(s);
+const get=()=>{try{return JSON.parse(localStorage.getItem("lhShutT"))||{}}catch(e){return{}}};
+const inp=(id,p)=>'<input id="'+id+'" placeholder="'+p+'" autocomplete="off">';
+const btn=(a,l,i)=>'<button type="button" class="ghost" data-z="'+a+'" data-i="'+(i??"")+'">'+l+'</button>';
+const list=(k)=>D[k]=D[k]||[];
+const rows=(k,txt,extra)=>list(k).map((x,i)=>'<div class="zr'+(x.x?" done":"")+'"><span>'+txt(x)+'</span>'+extra(x,i)+btn("edit:"+k,"Edit",i)+btn("del:"+k,"✕",i)+'</div>').join("")||'<p class="soft">Nothing here yet.</p>';
+const V={
+tricks:()=>'<div class="zf">'+inp("zt1","Trick (e.g. sit, paw)")+inp("zt2","Cue or note")+btn("add:tricks","Add trick")+'</div>'+rows("tricks",x=>'<b>'+esc(x.n)+'</b><br><small>'+esc(x.o||"")+'</small>',(x,i)=>btn("tog:tricks",x.x?"Learned":"Learning",i)),
+rem:()=>'<div class="zf">'+inp("zr1","Remind me to…")+inp("zr2","When (optional)")+btn("add:rem","Add reminder")+'</div>'+rows("rem",x=>esc(x.n)+'<br><small>'+esc(x.o||"")+'</small>',(x,i)=>btn("tog:rem",x.x?"Undo":"Done",i)),
+fits:()=>'<p class="soft">Plan outfits in words, no photos. Try one: <b>'+["Black satin top, wide trousers, blush bag","All black with one pink lip","Cream knit, black skirt, gold hoops","Oversized tee, black shorts, pearl clip"][new Date().getDate()%4]+'</b></p><div class="zf">'+inp("zf1","Look name (e.g. Date night)")+inp("zf2","Top, bottom, shoes, extras")+btn("add:fits","Save look")+'</div>'+rows("fits",x=>'<b>'+esc(x.n)+'</b><br><small>'+esc(x.o||"")+'</small>',(x,i)=>btn("tog:fits","Wore "+(x.w||0),i))};
+const F={tricks:["zt1","zt2"],rem:["zr1","zr2"],fits:["zf1","zf2"]};
+window.atelier=atelier=()=>'<div class="card xf atl"><p class="eyebrow">Only in this tab</p><h2>The Noir Atelier</h2><div data-zv="fits">'+V.fits()+'</div></div>';
+const obs=new MutationObserver(()=>run());
+function run(){obs.disconnect();try{
+ M.querySelectorAll("details.hd .m2k.shut").forEach(e=>e.classList.remove("shut","m2k"));
+ const chi=q('details[data-h^="chi:Chi’s adventure"]');if(chi&&!chi.dataset.z){chi.dataset.z=1;q("h2",chi).textContent="Tricks to teach Chi";q(".card",chi).innerHTML='<div data-zv="tricks">'+V.tricks()+'</div>'}
+ const r=q(".lhr");if(r&&!r.dataset.z){r.dataset.z=1;r.innerHTML='<h2>My reminders</h2><div data-zv="rem">'+V.rem()+'</div>'}
+ const s=get();M.querySelectorAll(".card>h2,.grp>h2,.lhhead>h2").forEach(h=>{if(h.closest("details"))return;let c=h.parentElement;if(c.classList.contains("lhhead"))c=c.parentElement;const top=h.parentElement===c?h:h.parentElement,k=tab+":"+h.textContent.trim();top.classList.add("zt");h.dataset.zk=k;if(c.classList.contains("hero"))return;c.classList.toggle("zshut",!!s[k])});
+}finally{obs.observe(M,{childList:true,subtree:true})}}
+document.addEventListener("click",e=>{
+ const t=e.target.closest("#m .zt");if(t&&!e.target.closest("button")){const h=t.matches("h2")?t:q("h2",t),s=get();s[h.dataset.zk]=!s[h.dataset.zk];localStorage.setItem("lhShutT",JSON.stringify(s));run();return}
+ const b=e.target.closest("[data-z]");if(!b||b.tagName!=="BUTTON")return;const[a,k]=b.dataset.z.split(":"),i=+b.dataset.i,L=list(k),x=L[i];
+ if(a==="add"){const[n,o]=F[k].map(id=>document.getElementById(id).value.trim());if(!n)return;L.push({n,o})}
+ else if(a==="del"){if(!confirm("Delete this?"))return;L.splice(i,1)}
+ else if(a==="edit"){const n=prompt("Name",x.n);if(!n)return;x.n=n;const o=prompt("Details",x.o||"");if(o!==null)x.o=o}
+ else if(k==="fits")x.w=(x.w||0)+1;else x.x=!x.x;
+ save();b.closest("[data-zv]").innerHTML=V[k]()});
+run();if(tab)render()})();</script>
 </body>
 </html>
