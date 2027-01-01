@@ -2927,7 +2927,8 @@ TABS.jobs="VA Jobs";GRP.push(["Career",["jobs"]]);T.jobs=vaPage;
 /* years */
 {const y=localStorage.getItem("lhYear")||"2026",max=Math.max(new Date().getFullYear(),+y);
 $("#yrs").innerHTML=Array.from({length:max-2025},(_,i)=>2026+i).map(n=>'<button type="button" class="'+(n==y?"":"ghost")+'" data-yr="'+n+'" aria-pressed="'+(n==y)+'">'+n+'</button>').join("");
-$("#yrs").onclick=e=>{const b=e.target.closest("[data-yr]");if(b&&b.dataset.yr!==y){localStorage.setItem("lhYearNext",b.dataset.yr);location.reload()}}}
+$("#yrs").insertAdjacentHTML("beforeend",'<button type="button" class="ghost" data-swap style="flex-basis:100%;max-width:260px;font-size:12px">Years mixed up? Swap 2026 and 2027</button>');
+$("#yrs").onclick=e=>{if(e.target.closest("[data-swap]")){if((y!=="2026"&&y!=="2027")||!confirm("Swap everything in 2026 and 2027? Tap the button again later to undo."))return;const o=y==="2026"?"2027":"2026",x=localStorage.getItem("lhY_"+o);if(x!==null)localStorage.setItem("lhY_"+y,x);else localStorage.removeItem("lhY_"+y);localStorage.removeItem("lhY_"+o);localStorage.setItem("lhYear",o);location.reload();return}const b=e.target.closest("[data-yr]");if(b&&b.dataset.yr!==y){localStorage.setItem("lhYearNext",b.dataset.yr);location.reload()}}}
 /* VA tracker */
 const vaBase=vaPage,FLD='style="font:inherit;padding:10px;border-radius:12px;border:1px solid #d99a7488;background:transparent;color:inherit;min-width:0;flex:1 1 150px"';
 const vaNew=()=>{const v=va();v.apps=v.apps||[];const t=today(),week=v.apps.filter(a=>(Date.parse(t)-Date.parse(a.d))<7*864e5).length,due=v.apps.filter(a=>a.s===1&&Date.parse(t)-Date.parse(a.d)>=5*864e5);
